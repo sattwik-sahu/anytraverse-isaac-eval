@@ -1,0 +1,46 @@
+{
+  "name": "spot",
+  "kind": "legged",
+  "base_frame": "base_link",
+  "max_speed": 1.5,
+  "z_low": -0.6896,
+  "footprint": [
+    [
+      0.444,
+      0.218
+    ],
+    [
+      0.444,
+      -0.218
+    ],
+    [
+      -0.429,
+      -0.218
+    ],
+    [
+      -0.429,
+      0.218
+    ]
+  ],
+  "wheel_radius": 0.0,
+  "track": 0.0,
+  "camera": {
+    "xyz": [
+      0.444,
+      0.0,
+      0.1149
+    ],
+    "pitch_deg": 10.0,
+    "width": 640,
+    "height": 480,
+    "hfov_deg": 95.0
+  },
+  "lidar": {
+    "xyz": [
+      -0.1,
+      0.0,
+      0.2149
+    ],
+    "config": "OS1:OS1_REV6_32ch10hz1024res"
+  }
+}

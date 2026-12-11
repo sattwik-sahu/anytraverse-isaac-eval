@@ -40,6 +40,8 @@ robots:
   spot:
     kind: legged
     usd: /Isaac/Robots/BostonDynamics/spot/spot.usd
+    base_body: body
+    policy: spot         # isaacsim.robot.policy.examples bundled flat-terrain policy
     max_speed: 1.5
     camera: {inset_m: 0.0, height_m: 0.02}
     lidar: {x_m: -0.1, mast_m: 0.12}
@@ -47,6 +49,8 @@ robots:
   go2:
     kind: legged
     usd: /Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd
+    base_body: base
+    policy: go2          # isaacsim.robot.policy.examples bundled flat-terrain policy
     max_speed: 1.0
     camera: {inset_m: 0.0, height_m: 0.02}
     lidar: {x_m: -0.05, mast_m: 0.10}

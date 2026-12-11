@@ -19,8 +19,9 @@ assets/robots/share/anytraverse_sim_robots/<robot>/:
   urdf/<robot>.urdf        base URDF + the three sensor frames. robot_state_publisher publishes every link/sensor
                            frame from it (fed by /<robot>/joint_states); Isaac publishes only odom -> base_link.
 
-Only wheeled robots are built from URDF here; legged robots (Spot, Go2) are handled by the same sensor/graph code
-on top of their Isaac USD (see `kind: legged` in tools/robots/specs.yaml).
+Legged robots (Spot, Go2; `kind: legged`): the wrapper references NVIDIA's Isaac asset USD by URL (downloaded and
+cached at run time, never committed), gets the same sensors and graph minus the differential drive (their cmd_vel ->
+locomotion policy runs in isaac/quadruped_controller.py), and a minimal URDF (body box + sensor frames).
 """
 
 from __future__ import annotations
@@ -68,30 +69,37 @@ def log(*a: object) -> None:
     print(f"[build-robot:{NAME}]", *a, flush=True)
 
 
-# ------------------------------------------------------------------ 1. URDF -> USD (wheeled)
-if spec["kind"] != "wheeled":
-    raise SystemExit("legged robots are built by tools/build_legged_usd.py")
-from isaacsim.asset.importer.urdf import URDFImporter, URDFImporterConfig  # noqa: E402
-
+LEGGED = spec["kind"] == "legged"
 base_urdf = OUT / "urdf" / f"{NAME}_base.urdf"
 usd_dir = OUT / "usd"
-importer = URDFImporter()
-importer.config = URDFImporterConfig(
-    urdf_path=str(base_urdf),
-    usd_path=str(usd_dir),
-    merge_fixed_joints=True,            # base_link becomes the rigid root; fixed frames come from the URDF via rsp
-    collision_type="Convex Hull",
-    fix_base=False,
-    ros_package_paths=[{"name": PKG, "path": str(PKG_DIR)}],
-    joint_target_type={".*wheel.*": "velocity"},
-    override_joint_stiffness={".*wheel.*": 0.0},
-    override_joint_damping={".*wheel.*": 1.0e4},
-)
-src = Path(importer.import_urdf())
-log(f"imported {src.relative_to(REPO)}")
+usd_dir.mkdir(parents=True, exist_ok=True)
+out = usd_dir / f"{NAME}_eval.usda"
+
+# ------------------------------------------------------------------ 1. robot USD: URDF import (wheeled) / Isaac asset (legged)
+if LEGGED:
+    from isaacsim.storage.native import get_assets_root_path  # noqa: E402
+
+    src = get_assets_root_path() + spec["usd"]               # URL: referenced, not copied
+    log(f"legged: referencing {src}")
+else:
+    from isaacsim.asset.importer.urdf import URDFImporter, URDFImporterConfig  # noqa: E402
+
+    importer = URDFImporter()
+    importer.config = URDFImporterConfig(
+        urdf_path=str(base_urdf),
+        usd_path=str(usd_dir),
+        merge_fixed_joints=True,        # base_link becomes the rigid root; fixed frames come from the URDF via rsp
+        collision_type="Convex Hull",
+        fix_base=False,
+        ros_package_paths=[{"name": PKG, "path": str(PKG_DIR)}],
+        joint_target_type={".*wheel.*": "velocity"},
+        override_joint_stiffness={".*wheel.*": 0.0},
+        override_joint_damping={".*wheel.*": 1.0e4},
+    )
+    src = Path(importer.import_urdf())
+    log(f"imported {src.relative_to(REPO)}")
 
 # ------------------------------------------------------------------ 2. wrapper layer referencing the import
-out = usd_dir / f"{NAME}_eval.usda"
 src_stage = Usd.Stage.Open(str(src))
 dp = src_stage.GetDefaultPrim()
 layer = Sdf.Layer.CreateNew(str(out)) if not out.exists() else Sdf.Layer.FindOrOpen(str(out))
@@ -100,8 +108,8 @@ st = Usd.Stage.Open(layer)
 UsdGeom.SetStageMetersPerUnit(st, UsdGeom.GetStageMetersPerUnit(src_stage))
 UsdGeom.SetStageUpAxis(st, UsdGeom.GetStageUpAxis(src_stage))
 UsdPhysics.SetStageKilogramsPerUnit(st, UsdPhysics.GetStageKilogramsPerUnit(src_stage))
-root = st.DefinePrim(f"/{dp.GetName()}", dp.GetTypeName() or "Xform")
-root.GetReferences().AddReference(os.path.relpath(src, out.parent))
+root = st.DefinePrim(f"/{NAME if LEGGED else dp.GetName()}", dp.GetTypeName() or "Xform")
+root.GetReferences().AddReference(src if LEGGED else os.path.relpath(src, out.parent))
 st.SetDefaultPrim(root)
 vs = root.GetVariantSets()
 if "Physics" in vs.GetNames() and not vs.GetVariantSet("Physics").GetVariantSelection():
@@ -130,12 +138,13 @@ def body(j: Usd.Prim, k: int) -> Usd.Prim | None:
 
 
 wheel_j = [j for j in joints if body(j, 1) is not None and "wheel" in body(j, 1).GetName().lower()]
-if not wheel_j:
+if not wheel_j and not LEGGED:
     raise SystemExit(f"no wheel joints (joints: {[j.GetName() for j in joints]})")
-chassis = next((b for b in bodies if b.GetName() == "base_link"), None)
+base_body = spec.get("base_body", "base_link")
+chassis = next((b for b in bodies if b.GetName() == base_body), None)
 if chassis is None:
-    raise SystemExit(f"no rigid base_link (bodies: {[b.GetName() for b in bodies]})")
-BASE = chassis.GetName()
+    raise SystemExit(f"no rigid {base_body} (bodies: {[b.GetName() for b in bodies]})")
+BASE = "base_link"                     # TF / ROS frame name of the chassis body, for every robot
 xfc = UsdGeom.XformCache()
 cinv = xfc.GetLocalToWorldTransform(chassis).GetInverse()
 
@@ -151,8 +160,10 @@ for j in wheel_j:
 left.sort(key=lambda j: -local(body(j, 1))[0])
 right.sort(key=lambda j: -local(body(j, 1))[0])
 bbc = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.render])
-wr = float(np.sort(np.array(bbc.ComputeWorldBound(body(left[0], 1)).ComputeAlignedRange().GetSize()))[-1] / 2)
-track = float(abs(np.mean([local(body(j, 1))[1] for j in left]) - np.mean([local(body(j, 1))[1] for j in right])))
+wr = track = 0.0
+if not LEGGED:
+    wr = float(np.sort(np.array(bbc.ComputeWorldBound(body(left[0], 1)).ComputeAlignedRange().GetSize()))[-1] / 2)
+    track = float(abs(np.mean([local(body(j, 1))[1] for j in left]) - np.mean([local(body(j, 1))[1] for j in right])))
 log(f"articulation {art.GetPath()}, base {chassis.GetPath()}, wheels L{[j.GetName() for j in left]} "
     f"R{[j.GetName() for j in right]}, radius {wr:.3f} m, track {track:.3f} m")
 
@@ -229,7 +240,7 @@ values = [
     ("CmdVel.inputs:topicName", "cmd_vel"), ("CmdVel.inputs:nodeNamespace", ns),
     ("Diff.inputs:wheelRadius", wr), ("Diff.inputs:wheelDistance", track),
     ("Diff.inputs:maxLinearSpeed", float(spec["max_speed"])),
-    ("Diff.inputs:maxWheelSpeed", float(spec["max_speed"]) / wr * 1.5),
+    ("Diff.inputs:maxWheelSpeed", float(spec["max_speed"]) / max(wr, 1e-3) * 1.5),
     ("PubOdom.inputs:topicName", "/odom"),
     ("PubOdom.inputs:odomFrameId", "odom"), ("PubOdom.inputs:chassisFrameId", BASE),
     ("PubOdomTF.inputs:topicName", "/tf"),
@@ -269,6 +280,12 @@ conns = [
     ("LidarRP.outputs:renderProductPath", "LidarPC.inputs:renderProductPath"),
     ("Context.outputs:context", "LidarPC.inputs:context"),
 ]
+if LEGGED:   # cmd_vel -> locomotion policy lives in the app (isaac/quadruped_controller.py)
+    drop = ("CmdVel", "Lin", "Ang", "Diff")
+    nodes = [n for n in nodes if n[0] not in drop]
+    values = [v for v in values if v[0].split(".")[0] not in drop]
+    conns = [c for c in conns if c[0].split(".")[0] not in drop and c[1].split(".")[0] not in drop]
+    left = right = []
 for n in ("CamRGB", "CamInfo"):
     conns += [("CamRP.outputs:execOut", f"{n}.inputs:execIn"),
               ("CamRP.outputs:renderProductPath", f"{n}.inputs:renderProductPath"),
@@ -295,7 +312,7 @@ rel("CamRP", "cameraPrim", [f"{S}/camera_link/camera_optical_frame/sensor"])
 rel("LidarRP", "cameraPrim", [lidar_rp_prim])
 
 root.SetCustomDataByKey("anytraverse:robot", {
-    "name": NAME, "kind": "wheeled", "namespace": ns, "base_frame": BASE,
+    "name": NAME, "kind": spec["kind"], "policy": spec.get("policy", ""), "namespace": ns, "base_frame": BASE,
     "articulation": str(art.GetPath()), "wheel_radius": wr, "track": track, "max_speed": float(spec["max_speed"]),
 })
 st.GetRootLayer().Save()
@@ -308,7 +325,7 @@ import json  # noqa: E402
 lmin = [min(lo[i], hi[i]) for i in range(3)]
 lmax = [max(lo[i], hi[i]) for i in range(3)]
 (OUT / "robot.json").write_text(json.dumps({
-    "name": NAME, "kind": "wheeled", "base_frame": BASE, "max_speed": float(spec["max_speed"]),
+    "name": NAME, "kind": spec["kind"], "base_frame": BASE, "max_speed": float(spec["max_speed"]),
     "z_low": round(float(min(lmin[2], lmax[2])), 4),
     "footprint": [[round(float(x), 3), round(float(y), 3)] for x, y in
                   ((lmax[0], lmax[1]), (lmax[0], lmin[1]), (lmin[0], lmin[1]), (lmin[0], lmax[1]))],
@@ -319,6 +336,18 @@ lmax = [max(lo[i], hi[i]) for i in range(3)]
 }, indent=2) + "\n")
 
 # ------------------------------------------------------------------ 6. final URDF = base + sensor frames
+if LEGGED:   # minimal description: the body as a box (Foxglove shows the robot; joints are not modelled)
+    size = " ".join(f"{lmax[i] - lmin[i]:.3f}" for i in range(3))
+    centre = " ".join(f"{(lmax[i] + lmin[i]) / 2:.3f}" for i in range(3))
+    base_urdf.parent.mkdir(parents=True, exist_ok=True)
+    base_urdf.write_text(f'''<?xml version="1.0"?>
+<robot name="{NAME}">
+  <link name="base_link">
+    <visual><origin xyz="{centre}"/><geometry><box size="{size}"/></geometry>
+      <material name="body"><color rgba="0.9 0.75 0.1 1"/></material></visual>
+  </link>
+</robot>
+''')
 tree = ET.parse(base_urdf)
 r = tree.getroot()
 

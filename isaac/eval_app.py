@@ -97,14 +97,15 @@ def log(*a: object) -> None:
 timeline = omni.timeline.get_timeline_interface()
 
 
-def apply_rates(stage: Usd.Stage, physics: bool = True) -> None:
-    """Physics at physics_hz; each app frame (render + ROS tick) advances a fixed 1/render_hz of sim time."""
+def apply_rates(stage: Usd.Stage, physics: bool = True, physics_hz: float | None = None) -> None:
+    """Physics at physics_hz (legged: the policy's training rate); each app frame (render + ROS tick) advances a
+    fixed 1/render_hz of sim time."""
     from isaacsim.core.rendering_manager import RenderingManager
     from isaacsim.core.simulation_manager import SimulationManager
 
     for p in stage.Traverse() if physics else ():       # physics dt can only change while stopped
         if p.IsA(UsdPhysics.Scene):
-            SimulationManager.set_physics_dt(1.0 / args.physics_hz, physics_scene=str(p.GetPath()))
+            SimulationManager.set_physics_dt(1.0 / (physics_hz or args.physics_hz), physics_scene=str(p.GetPath()))
     RenderingManager.set_dt(1.0 / args.render_hz)
 
 
@@ -168,9 +169,26 @@ class Robot:
         from isaacsim.core.experimental.prims import Articulation
 
         self.prim, self.info, self.name = prim, info, info["name"]
-        self.art = Articulation(info_articulation(prim, info))
         self.controller = None
         stage = prim.GetStage()
+        if info.get("kind") == "legged":
+            # The policy runner authors drive/body properties before physics starts: stop, set up, play again.
+            from quadruped_controller import QuadrupedController
+
+            was_playing = timeline.is_playing()
+            if was_playing:
+                timeline.stop()
+                app.update()
+            m = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+            t, q = m.ExtractTranslation(), m.ExtractRotationQuat()
+            self.controller = QuadrupedController(str(prim.GetPath()), info, node, list(t),
+                                                  [q.GetReal(), *q.GetImaginary()])
+            apply_rates(stage, physics_hz=self.controller.physics_hz)
+            log(f"{self.name}: {info.get('policy')} locomotion policy, physics {self.controller.physics_hz:.0f} Hz")
+            if was_playing:
+                timeline.play()
+                app.update()
+        self.art = Articulation(info_articulation(prim, info))
         for old in ("/World/FollowCamGraph", "/World/FollowCam"):   # leftovers of a failed attempt
             stage.RemovePrim(old)
         rng = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_]).ComputeWorldBound(prim)
@@ -214,10 +232,6 @@ class Robot:
                 ],
             },
         )
-        if info.get("kind") == "legged":
-            from quadruped_controller import QuadrupedController
-
-            self.controller = QuadrupedController(self.art, info, node)
         log(f"robot {self.name} ({info.get('kind')}) ready, follow cam on /{self.name}/follow_cam/image_raw")
 
     def update(self, dt: float) -> None:
@@ -270,6 +284,7 @@ while app.is_running():
             robot = find_robot(stage)
             if robot is not None:
                 apply_rates(stage, physics=False)   # render dt again (stage composition may have reset it)
+                robot.eye = None
         except Exception as e:  # articulation not initialised yet; retry next time
             carb.log_warn(f"robot setup deferred: {e}")
             robot = None
