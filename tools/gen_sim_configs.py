@@ -6,6 +6,7 @@ Sources (never edited by this script):
   * external/anytraverse-ros-containerized/config/warthog/nav2_params.yaml   (real-robot Nav2 setup)
   * external/anytraverse-ros-containerized/config/warthog/anytraverse.yaml + pipelines/  (copied unchanged,
     only the robot's image / cmd_vel topics are filled in)
+  * foxglove/layout_template.json (AnyTraverse Foxglove layout gist) -> foxglove_layout.json
   * tools/robots/specs.yaml `nav:` (speed limits) + robot.json (footprint) per robot
 
 Sim changes on top of the warthog file (see docs/PRD.md):
@@ -99,10 +100,56 @@ def anytraverse_params(base: dict, robot: str) -> dict:
     return p
 
 
+HOC_PANEL = "anytraverse.hoc-panel.HOC!hoc"   # foxglove/hoc-panel (publisher.name.panel)
+
+
+def foxglove_layout(base: dict, robot: str) -> dict:
+    """The AnyTraverse gist layout (foxglove/layout_template.json) pointed at one simulated robot.
+
+    CallService panel -> HOC panel; FLIR camera -> follow cam + onboard cam with the trav_map overlay;
+    3D panel shows the URDF, lidar, costmaps and plan.
+    """
+    d = copy.deepcopy(base)
+    c = d["configById"]
+    cam = f"/{robot}/camera/image_raw/compressed"
+    c["Teleop!2vrk3xg"]["topic"] = f"/{robot}/cmd_vel"
+    c["Plot!skrtfs"]["paths"] = [dict(p, value=p["value"].replace("/cmd_vel_gated", f"/{robot}/cmd_vel"))
+                                 for p in c["Plot!skrtfs"]["paths"]]
+    c["Image!1454hvw"]["imageMode"] = {"imageTopic": f"/{robot}/follow_cam/image_raw/compressed", "rotation": 0}
+    c["Image!1454hvw"]["foxglovePanelTitle"] = "Follow camera"
+    im = c["Image!4ji5y4v"]["imageMode"]
+    im.update(imageTopic=cam, rectifyImage=False, calibrationTopic=f"/{robot}/camera/camera_info")
+    c["Image!4ji5y4v"]["foxglovePanelTitle"] = "Onboard camera + traversability"
+    d3 = c["3D!18i6zy7"]
+    d3.update(followTf="base_link", transforms={"frame:map": {"visible": True}, "frame:odom": {"visible": False}})
+    d3["topics"] = {
+        f"/{robot}/robot_description": {"visible": True},
+        f"/{robot}/lidar/points": {"visible": True, "colorField": "z", "colorMode": "colormap", "colorMap": "turbo",
+                                    "pointSize": 2},
+        "/global_costmap/costmap": {"visible": True, "colorMode": "costmap", "alpha": 0.6},
+        "/local_costmap/costmap": {"visible": False, "colorMode": "costmap"},
+        "/local_costmap/published_footprint": {"visible": True},
+        "/plan": {"visible": True},
+    }
+    del c["CallService!4gwrj8h"]
+    c[HOC_PANEL] = {"foxglovePanelTitle": "Human Operator Call"}
+
+    def swap(node):
+        if node == "CallService!4gwrj8h":
+            return HOC_PANEL
+        if isinstance(node, dict):
+            return {k: swap(v) for k, v in node.items()}
+        return node
+
+    d["layout"] = swap(d["layout"])
+    return d
+
+
 def main() -> None:
     specs = yaml.safe_load((REPO / "tools" / "robots" / "specs.yaml").read_text())["robots"]
     nav_base = yaml.safe_load((SRC / "nav2_params.yaml").read_text())
     at_base = yaml.safe_load((SRC / "anytraverse.yaml").read_text())
+    fox_base = json.loads((REPO / "foxglove" / "layout_template.json").read_text())
     for rj in sorted(ROBOTS.glob("*/robot.json")):
         robot, meta = rj.parent.name, json.loads(rj.read_text())
         out = CONT / "config" / "sim" / robot
@@ -113,6 +160,7 @@ def main() -> None:
         (out / "anytraverse.yaml").write_text(
             HEADER.format(src="anytraverse.yaml")
             + yaml.safe_dump(anytraverse_params(at_base, robot), sort_keys=False, width=120))
+        (out / "foxglove_layout.json").write_text(json.dumps(foxglove_layout(fox_base, robot), indent=2) + "\n")
         shutil.copytree(SRC / "pipelines", out / "pipelines", dirs_exist_ok=True)
         print(f"config/sim/{robot}: vx_max {specs[robot]['nav']['vx_max']} m/s, footprint {meta['footprint']}")
 
