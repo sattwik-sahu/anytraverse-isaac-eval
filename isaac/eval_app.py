@@ -30,7 +30,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--physics-hz", type=float, default=60.0)
 ap.add_argument("--render-hz", type=float, default=20.0)
 ap.add_argument("--follow-res", default="640x480")
-ap.add_argument("--follow-distance", type=float, default=4.0, help="m behind the robot (scaled by robot size)")
+ap.add_argument("--follow-distance", type=float, default=2.0, help="m behind the robot, plus 1.5x its size")
 ap.add_argument("--gui", action="store_true", help="debug only: open the Isaac Sim window")
 args, _ = ap.parse_known_args()
 
@@ -97,12 +97,12 @@ def log(*a: object) -> None:
 timeline = omni.timeline.get_timeline_interface()
 
 
-def apply_rates(stage: Usd.Stage) -> None:
+def apply_rates(stage: Usd.Stage, physics: bool = True) -> None:
     """Physics at physics_hz; each app frame (render + ROS tick) advances a fixed 1/render_hz of sim time."""
     from isaacsim.core.rendering_manager import RenderingManager
     from isaacsim.core.simulation_manager import SimulationManager
 
-    for p in stage.Traverse():
+    for p in stage.Traverse() if physics else ():       # physics dt can only change while stopped
         if p.IsA(UsdPhysics.Scene):
             SimulationManager.set_physics_dt(1.0 / args.physics_hz, physics_scene=str(p.GetPath()))
     RenderingManager.set_dt(1.0 / args.render_hz)
@@ -171,6 +171,8 @@ class Robot:
         self.art = Articulation(info_articulation(prim, info))
         self.controller = None
         stage = prim.GetStage()
+        for old in ("/World/FollowCamGraph", "/World/FollowCam"):   # leftovers of a failed attempt
+            stage.RemovePrim(old)
         rng = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_]).ComputeWorldBound(prim)
         self.size = max(0.5, float(max(rng.ComputeAlignedRange().GetSize()[:2])))
         self.cam_path = "/World/FollowCam"
@@ -224,7 +226,7 @@ class Robot:
         p = np.asarray(pos.numpy() if hasattr(pos, "numpy") else pos)[0]
         w, x, y, z = np.asarray(quat.numpy() if hasattr(quat, "numpy") else quat)[0]
         yaw = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
-        d = args.follow_distance * max(1.0, self.size / 1.5)
+        d = args.follow_distance + 1.5 * self.size
         target_eye = p + np.array([-d * math.cos(yaw), -d * math.sin(yaw), 0.45 * d])
         a = 1.0 - math.exp(-dt / 0.35)                      # first-order lag, ~0.35 s
         self.eye = target_eye if self.eye is None or np.linalg.norm(self.eye - target_eye) > 5 * d else \
@@ -267,7 +269,7 @@ while app.is_running():
         try:
             robot = find_robot(stage)
             if robot is not None:
-                apply_rates(stage)     # again: the world's physics scene is fully composed by now
+                apply_rates(stage, physics=False)   # render dt again (stage composition may have reset it)
         except Exception as e:  # articulation not initialised yet; retry next time
             carb.log_warn(f"robot setup deferred: {e}")
             robot = None

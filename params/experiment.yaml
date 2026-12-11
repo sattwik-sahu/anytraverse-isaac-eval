@@ -1,0 +1,35 @@
+# AnyTraverse evaluation parameters: the ONLY file an experiment designer edits.
+# The TUI grid is robots x worlds; each cell is one experiment (N laps start -> goal, teleport back between laps).
+
+robots: [jackal, husky, warthog, scout_mini, spot, go2]
+
+worlds:
+  # pair: spawn -> goal from assets/worlds/<world>/nav/experiments.yaml (s1..s8 / g1..g8)
+  # init_prompt (optional): overrides the global one for this world
+  w1_subtropical_wet:   {pair: [s1, g1]}
+  w2_woodland_dry:      {pair: [s1, g1]}
+  w3_foothills_morning: {pair: [s1, g1]}
+  w4_forest_trail_fog:  {pair: [s1, g1]}
+  w5_scrubland_windy:   {pair: [s1, g1]}
+  w6_snow_conifer:      {pair: [s1, g1]}
+
+# AnyTraverse initial traversability preferences ("<prompt>: <weight>; ...")
+init_prompt: "trail: 1; grass: 1; dirt: 1; tree: -1; rock: -1; water: -1"
+
+protocol:
+  laps: 2                  # start -> goal runs per experiment (history kept, costmaps cleared between laps)
+  prestart_wait_s: 10      # pause before each lap (also after every teleport)
+  lap_timeout_s: 900       # lap fails after this much SIM time
+  goal_tolerance_m: 1.5    # goal reached when the base is this close (xy)
+  stuck_timeout_s: 180     # lap fails if the robot moved < stuck_radius_m in this much sim time
+  stuck_radius_m: 0.5
+  flip_angle_deg: 60       # lap fails if roll or pitch exceeds this
+
+sim:
+  physics_hz: 60
+  render_hz: 20            # app frame rate = camera / ROS publish rate; capped at real time
+  follow_cam_res: 640x480
+
+bag:
+  storage: mcap
+  compression: zstd
