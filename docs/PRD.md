@@ -1,0 +1,157 @@
+# PRD — AnyTraverse Isaac Sim evaluation pipeline
+
+## Context
+Goal: a repeatable, shareable sim evaluation of AnyTraverse (VLM traversability + human operator call (HOC) + scene
+history) on 6 pre-built offroad worlds × 6 robots. A friend clones the repo, picks a robot×world cell in a TUI, and
+the pipeline runs headless Isaac Sim 6.2 plus the containerized AnyTraverse/Nav2 stack. They monitor and send HOCs from
+Foxglove and get a named rosbag plus metadata. One experiment = N laps (default 2) of start→goal, teleporting back
+between laps. AnyTraverse history is kept and costmaps are cleared, which isolates how much history cuts HOCs.
+
+A living PRD goes in the repo at `docs/PRD.md`. It holds the decisions below and gets updated as things change.
+
+## Decisions locked (from Q&A)
+| Topic | Decision |
+|---|---|
+| LFS | GitHub LFS. `.lfsconfig` sets `fetchexclude=assets/worlds/**`, and `pixi run fetch-worlds w1 w3` pulls only the worlds you need |
+| Containers repo | Git submodule `external/anytraverse-ros-containerized`, new branch `sim/isaac-eval` off `robots/tamu-warthog`. Semantic-layer fix goes on a fork branch you control |
+| Isaac Sim | Runs on the host from `~/isaacsim` (6.2.0), started via `isaacsim_bringup` in Pixi, rmw_zenoh. Everything else runs in docker compose |
+| Protocol | `laps` (default 2) and per-lap `timeout_s` in params. On timeout, stuck or flip: lap marked failed, robot teleported to start, next lap runs. Bag keeps recording |
+| Quadrupeds | **Spot**: bundled flat policy. **Go2**: Isaac Lab rough checkpoint, actor MLP rebuilt from the checkpoint, PhysX-raycast height scan |
+| Spawn/goal | One pair per world in params (default `s1→g1`). Grid = robot × world (36 cells) |
+| Data | Per-run `data/runs/<run>.json` committed to git. `data/index.json` is regenerated and holds the users list. Bags go to gitignored `data/bags/`. **Grid completion is per evaluator** |
+| Frames | Ground-truth odom. map≡world (static map→odom). Global costmap static 130×130 m in `map`. Local costmap rolling 20×20 m in `odom`. Teleport + clear both costmaps between laps |
+| Topics | `/<robot>/…` for robot I/O (camera, lidar, cmd_vel, joint_states, robot_description). `/odom`, `/tf` and `/clock` are global. AnyTraverse and Nav2 topics are global |
+| Init prompt | Global `init_prompt` plus optional per-world override in params, recorded in metadata |
+| Bag | Curated topics, mcap + zstd, compressed images, `/human_call` service events, `/eval/events` |
+
+## Amendments (user, post-approval)
+- **ONE command**: `pixi run eval` does everything. First run: name prompt, docker image build/pull if missing,
+  HF weights seeding into the `hf-cache` volume if empty, robot description build. Then TUI → compose up →
+  Isaac → laps → bag/metadata → teardown. No manual launchers. Ctrl+C anywhere = clean teardown.
+- **Images 640×480** (onboard + follow cam). OAK-D Pro W FOV kept (95° H → fx≈293 px; VFOV from 4:3 aspect).
+- **FPS optimisation** (measured in spike, knobs in params): RTX real-time `RaytracedLighting` mode, DLSS perf,
+  disable reflections/translucency/AO/indirect diffuse/motion blur/DOF, low texture streaming budget, no viewport
+  window (headless), physics 60 Hz with rendering decimated (`rendering_dt` 1/15–1/20) so cameras render only when
+  published, camera/lidar publish rates via frameSkip, CPU physics vs GPU compared, `/app/asyncRendering`,
+  lidar 10 Hz. Report achieved RTF/FPS per world.
+- **Bags never pushed** (gitignored; you collect from evaluators). Only `data/runs/*.json` + `data/index.json` in git.
+
+## Repo layout (new repo, `git init` + `git lfs install`)
+```
+CLAUDE.md                      # karpathy skills (curl'd verbatim) + project rules appended
+README.md  docs/PRD.md  docs/wiki/*.md   # wiki source → pushed to <repo>.wiki.git by `pixi run wiki-push`
+.gitattributes .lfsconfig .gitignore .env (gitignored: EVALUATOR_NAME)
+pixi.toml                      # host env: ros-jazzy-ros-base, rmw-zenoh-cpp, simulation-interfaces, nav2-msgs,
+                               #   anytraverse_msgs (built), textual (TUI), colcon; tasks: build, eval, fetch-worlds, build-robots…
+params/experiment.yaml         # robots[], worlds{name: {pair, init_prompt?}}, laps, timeout_s, prestart_wait_s,
+                               #   goal_tolerance_m, stuck/flip thresholds, init_prompt, bag topics, sim render rates
+assets/worlds/<w>/<w>.usdz + nav/{experiments.yaml,occupancy.*,heightmap.npy,metadata.json}   [LFS]
+assets/robots/<robot>/{<robot>.urdf, <robot>_eval.usda, payloads/}  [LFS]; assets/policies/{spot,go2}/  [LFS]
+external/anytraverse-ros-containerized   (submodule, sim/isaac-eval)
+external/isaacsim_ros2_ws                (submodule: your fork, for isaacsim_bringup only; colcon base-path into it)
+isaac/                         # code that runs INSIDE Isaac Sim's python
+  eval_app.py                  #   standalone headless app: enables ros2.bridge + ros2.sim_control, steps sim
+  follow_camera.py             #   smoothed chase cam prim + ROS2 camera publisher
+  quadruped_controller.py      #   cmd_vel → policy (spot flat / go2 rough), height_scan.py (187 PhysX raycasts)
+  robot_reset_service.py       #   fallback /eval/reset_robot if sim_control SetEntityState misbehaves on articulations
+tools/build_robot.py           # URDF→USD import + sensors + ROS2 OmniGraphs (adapted from offroad-isaac-worlds robot_ros2_setup.py)
+ros2_ws/src/anytraverse_sim_eval/   # orchestrator node, TUI, metadata/bag helpers (python, pytest)
+foxglove/hoc-panel/            # TS extension source (create-foxglove-extension) + built .foxe
+docker/compose.sim.yaml        # includes submodule compose; overrides for sim (use_sim_time, CONFIG_DIR, recorder, rsp, foxglove)
+data/runs/*.json  data/index.json  data/bags/ (gitignored)
+```
+
+## Reuse (no reinvention)
+- **Worlds and spawn data**: copy `/mnt/toshiba_hdd/simulations/assets/scenes/offroad/worlds/<w>/{<w>.usdz, nav/}`. Spawn z comes from `nav/heightmap.npy`, using the same sampling as `tools/spawn_sim.py::ground()`.
+- **Robot USD + ROS graphs**: `offroad-isaac-worlds/tools/robot_ros2_setup.py`, which already builds cmd_vel→diff-drive, odom + TF, joint states, IMU, camera and OS1 RTX lidar graphs. Changes I'll make:
+  - camera set to OAK-D Pro W specs
+  - proper `camera_optical_frame` TF
+  - namespace set to the robot name
+  - odom pinned to the world frame
+- **Existing robot files**: `robots/{jackal,warthog,husky}` (urdf/xacro + jackal/warthog USDs).
+- **URDF sources**:
+  - Clearpath: `ros-jazzy-clearpath-platform-description` (a200 Husky, j100 Jackal, w200 Warthog)
+  - Scout Mini: `agilexrobotics/ugv_gazebo_sim` (`scout_mini.xacro` + meshes)
+  - Spot: `/Isaac/Robots/BostonDynamics/spot/spot.usd` and bundled `Spot_Policies/physx_policy.pt`
+  - Go2: `/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd` and the Isaac Lab `Isaac-Velocity-Rough-UnitreeGo2` rsl_rl checkpoint
+- **Sim control**: `isaacsim.ros2.sim_control` services (`/load_world`, `/spawn_entities`, `/set_entity_state`, `/set_simulation_state`, `/get_entity_state`, `/reset_simulation`), `simulation_interfaces` msgs.
+- **ROS stack**: `anytraverse-ros-containerized` compose (zenohd, anytraverse with `hf-cache` volume for model weights, navigation, foxglove). The AnyTraverse config is copied unchanged from `config/warthog`.
+- **Sensors**: RTX lidar `OS1_REV6_32ch10hz1024res`. Camera: OAK-D Pro W RGB optics (IMX378, ~95° H × 72° V, pinhole, resolution configurable, tilt 10° down). The Isaac `OAK-D_Pro_W_PoE` asset is used for the mesh if useful.
+
+## Semantic segmentation layer: findings so far (report + fix on fork branch)
+1. **Costmap clear does not clear it** (confirmed in code). `SemanticSegmentationLayer::reset()` (`src/semantic_segmentation_layer.cpp:653`) only resets the grid. The `SegmentationBuffer` temporal tile map survives, so cells get redrawn on the next `updateBounds`. That breaks the clear-between-laps requirement. Fix: `reset()` also clears every buffer's tile map.
+2. **Suspected cause of "projected twice"** (strong suspect). With `camera_optical_frame: ""` (as in the warthog config), `bufferProjectedSegmentation` transforms points into the CameraInfo `frame_id` and then applies `opticalFromPhysical()` (`segmentation_buffer.cpp:426-486`). If that frame is already a REP-103 optical frame (Isaac, Ouster/most drivers), the axis swap happens twice and points land on the wrong pixels. Fix:
+   - require or auto-detect an optical frame
+   - add a gtest using fake inputs
+   - set `camera_optical_frame` explicitly in all configs
+   I'll also check for literal duplicate marking (the local and global costmaps each running the layer is expected; anything else gets reported).
+
+## Runtime flow (`pixi run eval`)
+1. **Evaluator name**: if `.env` has no `EVALUATOR_NAME`, ask for it in the CLI and write it to `.env`.
+2. **Grid**: the Textual TUI shows robots × worlds. Cells this user completed show a green filled box; the rest show an empty box. Click a cell → confirm line below it → `y`.
+3. **ROS stack**: `docker compose -f docker/compose.sim.yaml up -d`, with `CONFIG_DIR=…/config/sim/<robot>` and `use_sim_time`. This brings up zenohd, anytraverse, nav2, foxglove_bridge and robot_state_publisher (`/<robot>/robot_description`).
+4. **Isaac Sim**: `ros2 launch isaacsim_bringup run_isaacsim.launch.xml standalone:=isaac/eval_app.py` (headless). Then wait for the sim_control services.
+5. **Load world and spawn**: `/load_world` with the world usdz, then `/spawn_entities` with the robot USD at the spawn pose. The app attaches the follow cam and the quadruped controller when needed. Then `/set_simulation_state` PLAYING.
+6. **Foxglove**: print the instructions (app.foxglove.dev or the desktop app, `ws://localhost:8765`), the absolute path of `…/config/sim/<robot>/foxglove_layout.json`, and the `.foxe` path. Wait for Enter.
+7. **Recording**: start the recorder container, writing into a staging volume. Bag name: `<user>__<world>__<robot>__<YYYYmmdd-HHMMSS>`.
+8. **Laps**, for each lap:
+   - wait `prestart_wait_s`
+   - Nav2 `NavigateToPose` to the goal in `map`
+   - monitor success, timeout, stuck and flip, and publish `/eval/events`
+   - cancel the goal and send zero cmd_vel
+   - teleport the robot to the start (zero velocities; quadruped goes back to its default joint pose)
+   - clear both costmaps (`clear_entirely_*`)
+   - AnyTraverse is never restarted, so its history persists
+9. **Finish**:
+   - stop the recorder and move the bag from the staging volume to the host `data/bags/`
+   - write `data/runs/<run>.json` (user, world, robot, pair, prompts, per-lap result/time/path length/HOC count from `/state` hoc_req rising edges + `/human_call` events, git SHAs) and regenerate `data/index.json`
+   - tear down Isaac and compose
+
+## Robots and Nav2 (`config/sim/<robot>/` in the submodule)
+- **Each folder holds**:
+  - `nav2_params.yaml` (from the warthog template, `use_sim_time: true`, frames as above)
+  - `anytraverse.yaml` + `pipelines/` (copied unchanged; only topic names updated)
+  - `foxglove_layout.json` (generated from one template; only the `/<robot>/` prefix differs)
+  - footprint and limits from the robot's dimensions
+- **MPPI**: DiffDrive for wheeled robots, Omni for quadrupeds. vx_max and accel limits tuned per robot to sane speeds, not crawling:
+  - Jackal ~1.5 m/s, Husky ~1.0, Warthog ~2.0, Scout Mini ~1.5, Spot ~1.2, Go2 ~1.0
+  - velocity_smoother and the gating chain matched to those limits
+  - critic weights reviewed against the Nav2 MPPI tuning guide
+- **Planner**: SmacPlannerHybrid, with REEDS_SHEPP or DUBIN and the turning radius set per kinematics (tiny for skid-steer and omni).
+- **Sensors on each robot**: camera front-mounted, tilted 8–15° down. OS1 lidar on a top mast with clear 360° view. Heights per robot.
+
+## Foxglove
+- **HOC panel extension** `anytraverse.hoc-panel`: a text box plus two buttons. "Send HOC" calls `/human_call` with `{prompt:<text>}`, and "OK" calls it with `{prompt:"ok"}`. It shows the response and prefs.
+- **Layout**: based on the gist, with the CallService panel replaced by the HOC panel. Center has tabs: onboard cam, follow cam, and 3D (URDF, costmaps, plan, lidar). Side panels: AnyTraverse state, gauges, trav/unc maps, cmd_vel plots. Removed: hound/flir and unused topics.
+- **Risk**: Foxglove docs say local `.foxe` install may need a developer seat on the web app. Docs will cover the desktop app (`.foxe` double-click) as the fallback.
+
+## Phases (feature branch each → merge to `main`, tag at gates; commit small)
+0. **Bootstrap + spike** (`feat/bootstrap`):
+   - git and LFS setup, CLAUDE.md, PRD, pixi, submodules
+   - **Spike gate**: headless Isaac 6.2 via bringup with rmw_zenoh. Your fork's README says the 6.1 bridge can't do Zenoh; the 6.2 code reads RMW from env on Linux and upstream LD_PRELOADs conda rmw_zenoh. Fallback: Isaac on FastDDS + `zenoh-bridge-ros2dds`.
+   - Also check: sim_control load_world/spawn/set_entity_state on an articulation, and the topics visible in a container.
+1. **Assets** (`feat/assets`): copy worlds plus nav data (LFS), build the 4 wheeled robot USDs with sensors and graphs, and import Spot/Go2. Smoke test: teleop each robot in w1 and check topics and TF.
+2. **Isaac app** (`feat/isaac-app`): eval_app, follow cam, odom≡world, Spot flat and Go2 rough controllers (height scan), reset service fallback.
+3. **ROS stack** (`feat/ros-stack`, submodule branch): compose overrides, per-robot configs and tuning, robot_state_publisher, semantic-layer fixes + tests (fork branch).
+4. **Orchestrator + TUI + data** (`feat/orchestrator`): runner state machine, recorder, metadata/index, `.env` name flow. Unit tests for naming, metadata and grid status.
+5. **Foxglove** (`feat/foxglove`): HOC panel extension and per-robot layouts.
+6. **Docs + tuning** (`feat/docs`): wiki (setup, fetching worlds, running, adding a robot/world, troubleshooting, data format), per-robot drive and tuning passes.
+
+## Risks to flag as hit
+- **VRAM**: 20 GB A4500 shared by Isaac (2 cams + lidar) and AnyTraverse models.
+  - Mitigation: modest render resolutions and rates, set in params.
+- **Asset licensing**: Spot/Go2 USDs from NVIDIA assets in a public repo may have redistribution limits. Fallback: a fetch script instead of committing them.
+- **Spot flat policy on slopes**: may fall. The protocol counts it as a failed lap.
+- **Disk**: only 129 GB free on `/mnt/toshiba_hdd`. LFS copies of the worlds add ~5 GB, plus the bags.
+- **GitHub repo**: creating the repo and pushing is outward-facing, so I'll ask for the repo name and visibility before the first push.
+
+## Verification
+- **Unit**: `pixi run test` covers params parsing, bag naming, metadata/index, grid status and the `.env` flow. Semantic layer: colcon gtests for the reset clearing tiles and for optical-frame projection (fake cloud + CameraInfo → expected pixels).
+- **Spike (phase 0)**: `ros2 topic list` from a container shows `/clock` from headless Isaac over Zenoh. `ros2 service call /load_world …` and `/spawn_entities …` work.
+- **Per robot**: teleop on `/<robot>/cmd_vel` moves it. `/odom` and TF `map→odom→base_link→camera_optical_frame/lidar` are consistent. Lidar points overlay on the camera in Foxglove. Spot and Go2 walk ~20 m on w1 without falling.
+- **End-to-end**: `pixi run eval` → TUI → jackal×w1 → 2 laps complete. Then check:
+  - teleport works without restarts
+  - the costmaps are empty after the reset
+  - the bag is in `data/bags/` with the correct name
+  - `data/runs/*.json` is written and the grid cell turns green
+  - the HOC panel's Send/OK reach `/human_call`, and the lap-2 HOC count ≤ lap 1
