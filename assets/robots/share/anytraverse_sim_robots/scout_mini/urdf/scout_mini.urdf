@@ -1,0 +1,147 @@
+<?xml version="1.0"?>
+<robot name="scout_mini">
+  <link name="base_link">
+    <visual>
+      <origin rpy="1.57 0 1.57" xyz="0 0 0.0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/scout_mini_base_link2.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.57 0 1.57" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/scout_mini_base_link2.dae" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="inertial_link">
+    <inertial>
+      <mass value="60" />
+      <origin xyz="0.0 0.0 0.0" />
+      <inertia ixx="1.98725" ixy="0" ixz="0" iyy="2.198125" iyz="0" izz="3.633125" />
+    </inertial>
+  </link>
+  <joint name="inertial_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="base_link" />
+    <child link="inertial_link" />
+  </joint>
+  <link name="front_left_wheel_link">
+    <inertial>
+      <mass value="3" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.0208" ixy="0" ixz="0" iyy="0.0208" iyz="0" izz="0.0384" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_left_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="front_left_wheel_link" />
+    <origin rpy="-1.57 0 0" xyz="0.2319755 0.2082515 -0.100998" />
+    <axis rpy="0 0 0" xyz="0 0 1" />
+  </joint>
+  <link name="rear_left_wheel_link">
+    <inertial>
+      <mass value="3" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.0208" ixy="0" ixz="0" iyy="0.0208" iyz="0" izz="0.0384" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_left_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_left_wheel_link" />
+    <origin rpy="-1.57 0 0" xyz="-0.2319755 0.2082515 -0.100998" />
+    <axis rpy="0 0 0" xyz="0 0 1" />
+  </joint>
+  <link name="front_right_wheel_link">
+    <inertial>
+      <mass value="3" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.0208" ixy="0" ixz="0" iyy="0.0208" iyz="0" izz="0.0384" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_right_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="front_right_wheel_link" />
+    <origin rpy="1.57 0 0" xyz="0.2319755 -0.2082515 -0.099998" />
+    <axis rpy="0 0 0" xyz="0 0 -1" />
+  </joint>
+  <link name="rear_right_wheel_link">
+    <inertial>
+      <mass value="3" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.0208" ixy="0" ixz="0" iyy="0.0208" iyz="0" izz="0.0384" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_mini/meshes/scout_description/meshes/wheel.dae" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_right_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_right_wheel_link" />
+    <origin rpy="1.57 0 0" xyz="-0.2319755 -0.2082515 -0.099998" />
+    <axis rpy="0 0 0" xyz="0 0 -1" />
+  </joint>
+  <link name="camera_link" />
+  <joint name="camera_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_link" />
+    <origin xyz="0.2619 0.0000 0.1292" rpy="0.000000 0.174533 0.000000" />
+  </joint>
+  <link name="camera_optical_frame" />
+  <joint name="camera_optical_frame_joint" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+    <origin xyz="0.0000 0.0000 0.0000" rpy="-1.570796 0.000000 -1.570796" />
+  </joint>
+  <link name="lidar_link" />
+  <joint name="lidar_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="lidar_link" />
+    <origin xyz="-0.0500 0.0000 0.3192" rpy="0.000000 0.000000 0.000000" />
+  </joint>
+</robot>

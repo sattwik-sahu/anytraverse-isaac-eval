@@ -1,0 +1,7 @@
+image: occupancy.png
+resolution: 0.5
+origin: [-60.0, -60.0, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
+# obstacles inflated by robot radius 0.4 m; slopes > 28.0 deg marked occupied

@@ -1,0 +1,407 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "warthog"
+    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/warthog/usd/warthog_base/.asset-transformer-7me5036n/payloads/base.usd
+"""
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    subLayers = [
+        @./robot.usda@
+    ]
+    upAxis = "Z"
+)
+
+def Xform "warthog" (
+    prepend apiSchemas = ["GeomModelAPI"]
+    assetInfo = {
+        string name = "warthog"
+    }
+    kind = "component"
+)
+{
+    float3[] extentsHint = [(-0.761814, -0.69537926, -0.29265448), (0.7621877, 0.69534045, 0.5370846), (3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38), (-0.757367, -0.69321, -0.287977), (0.757367, 0.69321, 0.532847)]
+
+    def Scope "Materials"
+    {
+    }
+
+    def Scope "Geometry"
+    {
+        def Xform "base_link"
+        {
+            def Xform "chassis" (
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/chassis>
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "tn__estop_s7" (
+                displayName = "e-stop"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/tn__estop_s7>
+                uiHints = {
+                    string displayName = "e-stop"
+                }
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "fenders" (
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/fenders>
+            )
+            {
+                quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.56821, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "rocker" (
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/rocker>
+            )
+            {
+                quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.56821, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "light" (
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/light>
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.54381, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "light_1" (
+                displayName = "light"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/light_1>
+                uiHints = {
+                    string displayName = "light"
+                }
+            )
+            {
+                quatd xformOp:orient = (0, 0, 0, 1)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.54381, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "fenders_1" (
+                displayName = "fenders"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/fenders>
+                uiHints = {
+                    string displayName = "fenders"
+                }
+            )
+            {
+                quatd xformOp:orient = (0.7071067691, 0, 0, -0.7071067691)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, -0.56821, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "rocker_1" (
+                displayName = "rocker"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/rocker>
+                uiHints = {
+                    string displayName = "rocker"
+                }
+            )
+            {
+                quatd xformOp:orient = (0.7071067691, 0, 0, -0.7071067691)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, -0.56821, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "light_2" (
+                displayName = "light"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/light>
+                uiHints = {
+                    string displayName = "light"
+                }
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, -0.54381, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "light_3" (
+                displayName = "light"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/light_1>
+                uiHints = {
+                    string displayName = "light"
+                }
+            )
+            {
+                quatd xformOp:orient = (0, 0, 0, 1)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, -0.54381, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "tn__difflink_bC" (
+                displayName = "diff-link"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/tn__difflink_bC>
+                uiHints = {
+                    string displayName = "diff-link"
+                }
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.5826, 0, 0.27479)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "tn__susplink_bC" (
+                displayName = "susp-link"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/tn__susplink_bC>
+                uiHints = {
+                    string displayName = "susp-link"
+                }
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.5826, 0, 0.27479)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "tn__susplink_1_YF" (
+                displayName = "susp-link"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/tn__susplink_bC>
+                uiHints = {
+                    string displayName = "susp-link"
+                }
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.5826, 0, 0.27479)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "front_left_wheel_link"
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0.457367, 0.56821, 0.012023)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "outdoor" (
+                    instanceable = true
+                    prepend references = @./instances.usda@</Instances/outdoor>
+                )
+                {
+                    quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                    double3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.3, -0.3, -0.125), (0.3, 0.3, 0.125)]
+                    double height = 0.25
+                    uniform token purpose = "guide"
+                    double radius = 0.3
+                    quatf xformOp:orient = (0.70710677, 0.70710677, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "front_right_wheel_link"
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0.457367, -0.56821, 0.012023)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "outdoor" (
+                    instanceable = true
+                    prepend references = @./instances.usda@</Instances/outdoor>
+                )
+                {
+                    quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                    double3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.3, -0.3, -0.125), (0.3, 0.3, 0.125)]
+                    double height = 0.25
+                    uniform token purpose = "guide"
+                    double radius = 0.3
+                    quatf xformOp:orient = (0.70710677, 0.70710677, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "rear_left_wheel_link"
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.457367, 0.56821, 0.012023)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "outdoor" (
+                    instanceable = true
+                    prepend references = @./instances.usda@</Instances/outdoor>
+                )
+                {
+                    quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                    double3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.3, -0.3, -0.125), (0.3, 0.3, 0.125)]
+                    double height = 0.25
+                    uniform token purpose = "guide"
+                    double radius = 0.3
+                    quatf xformOp:orient = (0.70710677, 0.70710677, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "rear_right_wheel_link"
+            {
+                quatf xformOp:orient = (1, 0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (-0.457367, -0.56821, 0.012023)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def Xform "outdoor" (
+                    instanceable = true
+                    prepend references = @./instances.usda@</Instances/outdoor>
+                )
+                {
+                    quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                    double3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+
+                def Cylinder "cylinder" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI"]
+                )
+                {
+                    uniform token axis = "Z"
+                    float3[] extent = [(-0.3, -0.3, -0.125), (0.3, 0.3, 0.125)]
+                    double height = 0.25
+                    uniform token purpose = "guide"
+                    double radius = 0.3
+                    quatf xformOp:orient = (0.70710677, 0.70710677, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Xform "tn__chassiscollision_xN" (
+                displayName = "chassis-collision"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/tn__chassiscollision_xN>
+                uiHints = {
+                    string displayName = "chassis-collision"
+                }
+            )
+            {
+                quatd xformOp:orient = (1, 0, 0, 0)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "fenders_2" (
+                displayName = "fenders"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/fenders_1>
+                uiHints = {
+                    string displayName = "fenders"
+                }
+            )
+            {
+                quatd xformOp:orient = (0.7071067691, 0, 0, 0.7071067691)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.56821, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+
+            def Xform "fenders_3" (
+                displayName = "fenders"
+                instanceable = true
+                prepend references = @./instances.usda@</Instances/fenders_1>
+                uiHints = {
+                    string displayName = "fenders"
+                }
+            )
+            {
+                quatd xformOp:orient = (0.7071067691, 0, 0, -0.7071067691)
+                double3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, -0.56821, 0.025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            }
+        }
+    }
+
+    def Scope "Physics"
+    {
+    }
+
+    def Scope "VisualMaterials"
+    {
+    }
+}
+

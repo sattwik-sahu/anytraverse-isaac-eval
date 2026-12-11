@@ -1,0 +1,325 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+def Scope "Materials"
+{
+    def Material "Mesh"
+    {
+        color3f inputs:diffuseColor = (0.99999994, 1, 0.9999999)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Mesh006"
+    {
+        color3f inputs:diffuseColor = (0.60382736, 0.6038274, 0.60382736)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh006/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh006.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh006.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh006.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh006.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Mesh007"
+    {
+        color3f inputs:diffuseColor = (0, 0, 0)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh007/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh007.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh007.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh007.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh007.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Mesh014"
+    {
+        color3f inputs:diffuseColor = (1, 0.0039359415, 0.0059810597)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh014/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh014.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh014.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh014.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh014.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Mesh032"
+    {
+        color3f inputs:diffuseColor = (0.99999994, 0.44798842, 0.0048963036)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh032/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh032.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh032.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh032.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh032.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Mesh017"
+    {
+        color3f inputs:diffuseColor = (0.13998489, 0.1399849, 0.13998489)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh017/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh017.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh017.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh017.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh017.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Mesh036"
+    {
+        color3f inputs:diffuseColor = (0.99999994, 0.44798842, 0.027211776)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Mesh036/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Mesh036.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Mesh036.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Mesh036.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Mesh036.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Part__Feature"
+    {
+        color3f inputs:diffuseColor = (1, 0.0047769556, 0.0047769547)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Part__Feature/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Part__Feature.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Part__Feature.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Part__Feature.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Part__Feature.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Part__Feature002"
+    {
+        color3f inputs:diffuseColor = (0.78353786, 0.82278585, 0.84687316)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Part__Feature002/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Part__Feature002.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Part__Feature002.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Part__Feature002.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Part__Feature002.inputs:roughness>
+            token outputs:surface
+        }
+    }
+
+    def Material "Part__Feature004"
+    {
+        color3f inputs:diffuseColor = (0.0703601, 0.07036011, 0.0703601)
+        float inputs:metallic = 0
+        float inputs:opacity = 1
+        float inputs:roughness = 0.5
+        token inputs:wrapMode = "repeat"
+        token outputs:displacement (
+            displayGroup = "Outputs"
+        )
+        token outputs:surface (
+            displayGroup = "Outputs"
+        )
+        prepend token outputs:surface.connect = </Materials/Part__Feature004/PreviewSurface.outputs:surface>
+        token outputs:volume (
+            displayGroup = "Outputs"
+        )
+
+        def Shader "PreviewSurface" (
+            apiSchemas = ["NodeDefAPI"]
+        )
+        {
+            token info:id = "UsdPreviewSurface"
+            prepend color3f inputs:diffuseColor.connect = </Materials/Part__Feature004.inputs:diffuseColor>
+            prepend float inputs:metallic.connect = </Materials/Part__Feature004.inputs:metallic>
+            prepend float inputs:opacity.connect = </Materials/Part__Feature004.inputs:opacity>
+            prepend float inputs:roughness.connect = </Materials/Part__Feature004.inputs:roughness>
+            token outputs:surface
+        }
+    }
+}
+

@@ -1,0 +1,78 @@
+# ROS stack for the Isaac Sim evaluations. Started/stopped ONLY by `pixi run eval` (orchestrator), which sets:
+#   CONFIG_DIR   abs path of external/anytraverse-ros-containerized/config/sim/<robot>
+#   INIT_PROMPT  AnyTraverse initial prompt for this run (params/experiment.yaml)
+#   ROBOTS_DIR   abs path of assets/robots (ament prefix with the robot meshes, for Foxglove)
+# Images are built from the containers repo (submodule) Dockerfiles. The Zenoh router runs on the host (pixi),
+# Isaac Sim too; every container is on the host network and dials it on loopback.
+name: anytraverse-sim
+
+x-ros-env: &ros-env
+  RMW_IMPLEMENTATION: rmw_zenoh_cpp
+  ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+  ZENOH_CONFIG_OVERRIDE: 'connect/endpoints=["tcp/127.0.0.1:7447"]'
+
+services:
+  anytraverse:
+    build:
+      context: ../external/anytraverse-ros-containerized/src/perception/anytraverse_ros
+      dockerfile: docker/Dockerfile
+      args: {ROS_DISTRO: jazzy}
+    image: anytraverse/perception:jazzy
+    container_name: anytraverse-sim-perception
+    network_mode: host
+    ipc: host
+    environment:
+      <<: *ros-env
+      HF_HOME: /ws/.hf-cache
+      # weights are downloaded once into the hf-cache volume, then served from it
+      TRANSFORMERS_OFFLINE: ${OFFLINE:-0}
+      HF_HUB_OFFLINE: ${OFFLINE:-0}
+      HF_HUB_DISABLE_XET: "1"      # the image has no system CA bundle for hf_xet (Rust); plain HTTPS uses certifi
+    volumes:
+      - ${CONFIG_DIR:?set by pixi run eval}:/ws/config:ro
+      - hf-cache:/ws/.hf-cache
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+    command: >
+      ros2 launch anytraverse_ros anytraverse.launch.py
+      params_file:=/ws/config/anytraverse.yaml
+      "init_prompt:=${INIT_PROMPT:?set by pixi run eval}"
+
+  navigation:
+    build:
+      context: ../external/anytraverse-ros-containerized
+      dockerfile: docker/navigation/Dockerfile
+    image: anytraverse/navigation:jazzy
+    container_name: anytraverse-sim-navigation
+    network_mode: host
+    ipc: host
+    environment: *ros-env
+    volumes:
+      - ${CONFIG_DIR}/nav2_params.yaml:/etc/nav2/nav2_params.yaml:ro
+    command: >
+      ros2 launch nav2_bringup navigation_launch.py
+      params_file:=/etc/nav2/nav2_params.yaml
+      autostart:=True
+      use_sim_time:=True
+
+  foxglove:
+    build:
+      context: ../external/anytraverse-ros-containerized
+      dockerfile: docker/foxglove/Dockerfile
+    image: anytraverse/foxglove:jazzy
+    container_name: anytraverse-sim-foxglove
+    network_mode: host
+    ipc: host
+    environment: *ros-env
+    volumes:
+      - ${ROBOTS_DIR:?set by pixi run eval}:/robots:ro
+    # /robots is an ament prefix: lets Foxglove fetch package://anytraverse_sim_robots/... meshes
+    command: >
+      bash -c 'export AMENT_PREFIX_PATH=/robots:$$AMENT_PREFIX_PATH &&
+      exec ros2 launch foxglove_bridge foxglove_bridge_launch.xml port:=8765 use_sim_time:=true'
+
+volumes:
+  hf-cache:
+    name: anytraverse-hf-cache
