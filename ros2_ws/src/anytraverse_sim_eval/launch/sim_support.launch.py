@@ -2,7 +2,8 @@
 
 * robot_state_publisher in /<robot>: robot_description (Foxglove 3D) + base_link -> sensor frames on /tf(_static)
 * static map -> odom = the spawn pose (Isaac's odometry starts at zero at the spawn pose; map == world frame)
-* raw -> JPEG republishers for the onboard and follow cameras (what the bag records)
+* raw -> JPEG republishers for the onboard and follow cameras, raw -> PNG (lossless) for AnyTraverse's
+  /trav_map and /unc_map (what the bag records)
 """
 
 from launch import LaunchDescription
@@ -29,6 +30,12 @@ def _nodes(context):
             package="image_transport", executable="republish", name=f"{cam}_jpeg",
             parameters=[{"in_transport": "raw", "out_transport": "compressed",
                          f"{topic}/compressed.jpeg_quality": 80}],
+            remappings=[("in", topic), ("out/compressed", f"{topic}/compressed")]))
+    for topic in ("/trav_map", "/unc_map"):
+        nodes.append(Node(
+            package="image_transport", executable="republish", name=f"{topic[1:]}_png",
+            parameters=[{"in_transport": "raw", "out_transport": "compressed",
+                         f"{topic}/compressed.format": "png", f"{topic}/compressed.png_level": 1}],
             remappings=[("in", topic), ("out/compressed", f"{topic}/compressed")]))
     return nodes
 

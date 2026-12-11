@@ -18,3 +18,5 @@ foxglove/*/dist/
 # experiment data: bags are collected manually, never pushed
 data/bags/
 data/staging/
+data/logs/
+ucode.elf

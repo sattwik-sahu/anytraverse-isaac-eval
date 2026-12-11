@@ -27,6 +27,7 @@ services:
       # weights are downloaded once into the hf-cache volume, then served from it
       TRANSFORMERS_OFFLINE: ${OFFLINE:-0}
       HF_HUB_OFFLINE: ${OFFLINE:-0}
+      HF_HUB_DISABLE_XET: "1"      # the image has no system CA bundle for hf_xet (Rust); plain HTTPS uses certifi
     volumes:
       - ${CONFIG_DIR:?set by pixi run eval}:/ws/config:ro
       - hf-cache:/ws/.hf-cache

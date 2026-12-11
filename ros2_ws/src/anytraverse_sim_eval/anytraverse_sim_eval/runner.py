@@ -47,6 +47,7 @@ from .world import Pose2D, Robot, World, repo_root, yaw_to_quat
 
 COMPOSE = ["docker", "compose", "-f", "docker/compose.sim.yaml"]
 SERVICES = ["anytraverse", "navigation", "foxglove"]
+NAV2_RETRY_S = 2.0  # sim seconds between a failed NavigateToPose and the next attempt
 
 
 def log(msg: str) -> None:
@@ -313,7 +314,7 @@ class Runner:
         t0, w0 = ev.now(), time.time()
         last = ev.pose()
         anchor, anchor_t, hoc_pause = (last[0], last[1]), t0, 0.0
-        prev_t = t0
+        prev_t, retry_at = t0, None
         while True:
             time.sleep(0.2)
             now, pose = ev.now(), ev.pose()
@@ -340,9 +341,15 @@ class Runner:
             if lap.result != "running":
                 break
             if result.done() and result.result().status != GoalStatus.STATUS_SUCCEEDED:
-                lap.nav2_goal_retries += 1          # Nav2 gave up (planner/progress checker): ask again
-                ev.event("nav2_retry", lap=i, status=int(result.result().status))
-                handle, result = ev.send_goal(self.goal)
+                # Nav2 gave up (planner "start occupied", progress checker, ...): ask again after a short pause,
+                # the semantic tiles around the robot may decay or the operator may change preferences meanwhile
+                if retry_at is None:
+                    retry_at = now + NAV2_RETRY_S
+                elif now >= retry_at:
+                    lap.nav2_goal_retries += 1
+                    ev.event("nav2_retry", lap=i, status=int(result.result().status))
+                    handle, result = ev.send_goal(self.goal)
+                    retry_at = None
         lap.sim_time_s, lap.wall_time_s = round(ev.now() - t0, 2), round(time.time() - w0, 2)
         lap.final_goal_dist_m = round(dist, 2)
         lap.path_length_m = round(lap.path_length_m, 2)

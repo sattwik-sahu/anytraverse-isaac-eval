@@ -43,8 +43,8 @@ bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never c
     - /{robot}/camera/image_raw/compressed
     - /{robot}/follow_cam/image_raw/compressed
     - /{robot}/lidar/points
-    - /trav_map
-    - /unc_map
+    - /trav_map/compressed
+    - /unc_map/compressed
     - /state
     - /cmd_vel
     - /plan
