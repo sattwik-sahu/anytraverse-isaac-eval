@@ -169,3 +169,27 @@ data/runs/*.json  data/index.json  data/bags/ (gitignored)
 | Empty stage FPS | ~220–250 | — |
 | w5 + jackal (no camera/lidar render), headless | ~29 Hz app loop, Isaac ~4 GB VRAM | sensor rendering and the optimisations are measured in phase 1/2 |
 | Crash reporter | uploads minidumps to NVIDIA by default | `eval_app` sets `/crashreporter/enabled=false` |
+
+## Implementation changes vs. plan (2026-12-11) — flagged to the maintainer
+| Topic | Plan | Implemented | Why |
+|---|---|---|---|
+| Go2 policy | Isaac Lab rough checkpoint + 187-ray height scan | Isaac Sim 6.2 **bundled flat** Go2 policy (same as Spot) via `RobotPolicyRunner` | Bundled, no custom MLP/height-scan code to maintain. Rough can be added later if slopes defeat it |
+| Legged physics rate | 60 Hz | Policy training rate (Spot 500 Hz, Go2 200 Hz) | Policies are only stable at their training dt. Measured RTF: Spot 0.4, Go2 0.65 (wheeled 0.98) |
+| Legged assets | Commit to LFS | Referenced by URL from NVIDIA's asset server, cached at run time | Avoids redistributing NVIDIA assets; needs internet on first run |
+| Legged URDF (Foxglove) | Full description | Box body + sensor frames | No URDF ships with the Isaac assets |
+| Rosbag | Recorder container + move to host | `ros2 bag record` on the host (pixi) straight into `data/bags/<run>/` | Same result, no copy step, no extra container |
+| Zenoh router | zenohd container | `rmw_zenohd` on the host (started by `pixi run eval` if port 7447 is free) | Isaac and containers both reach it on loopback; one less image |
+| ROS stack compose | Override of the submodule compose | Own `docker/compose.sim.yaml` reusing the submodule Dockerfiles | Submodule compose depends on real-robot services (sensors, hound controller) |
+| HOC logging | `/human_call` service events | HOC panel also publishes the prompt on `/human_call/log` (std_msgs/String) | Service introspection is not enabled in anytraverse_ros (left unchanged) |
+| HF weights | Explicit seeding step | `HF_HUB_OFFLINE=0` on the `anytraverse-hf-cache` volume: first run downloads, later runs reuse | Simpler; same docker volume |
+| Isaac rates | timeline rate | `RenderingManager.set_dt(1/render_hz)` + `SimulationManager.set_physics_dt` | Only this gives real time (RTF 0.98 at 20 Hz with 2 cameras + OS1) |
+| Odometry | odom ≡ world | Isaac odom starts at the spawn pose; static `map→odom` = spawn pose | Isaac's odometry node is relative to its first pose; teleport returns to the same pose |
+
+### Semantic segmentation layer: fixed (branch `fix/sim-eval`, e68264a, 15/15 + 7/7 gtests)
+1. `clear_costmap` did nothing: `reset()` now clears every `SegmentationBuffer` tile map.
+2. "Projected twice": with `camera_optical_frame: ""` the code always applied `opticalFromPhysical()`, so a
+   CameraInfo frame that was already REP-103 optical got its axes swapped a second time. Now a frame named
+   `*optical_frame`/`*_optical` is treated as optical. All sim configs also set `camera_optical_frame` explicitly.
+   Real robots: check that `camera_optical_frame` is set in `config/warthog` / `config/hound`.
+Not changed but worth knowing: in `config/warthog` the global costmap `tile_map_decay_time` is 3.0 s (its comment
+says "whole run"), and local vs. global `pointcloud_topic` differ (`/warthog/ouster/points` vs `/warthog/lidar/points`).
