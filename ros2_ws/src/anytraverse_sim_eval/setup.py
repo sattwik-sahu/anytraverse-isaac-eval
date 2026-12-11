@@ -7,6 +7,7 @@ setup(
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/anytraverse_sim_eval"]),
         ("share/anytraverse_sim_eval", ["package.xml"]),
+        ("share/anytraverse_sim_eval/launch", ["launch/sim_support.launch.py"]),
     ],
     install_requires=["setuptools"],
     zip_safe=True,

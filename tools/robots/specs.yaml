@@ -4,6 +4,7 @@
 # Sensor mounts are relative to the robot's bounding box in its base frame (computed in Isaac):
 #   camera: x = front - inset_m, z = top + height_m, pitched down pitch_deg (OAK-D Pro W optics, 640x480)
 #   lidar:  x = x_m, z = top + mast_m (Ouster OS1-32 RTX model)
+# nav: Nav2 limits (tools/gen_sim_configs.py -> config/sim/<robot>/nav2_params.yaml in the containers repo)
 # kind: wheeled -> cmd_vel -> differential drive graph in the USD; legged -> cmd_vel -> RL policy in isaac/ app.
 
 defaults:
@@ -16,31 +17,37 @@ robots:
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/j100/j100.urdf.xacro], macro: j100}
     max_speed: 2.0
     lidar: {x_m: -0.05, mast_m: 0.25}
+    nav: {vx_max: 1.5, wz_max: 2.0, turning_radius: 0.4}
   husky:
     kind: wheeled
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/a200/a200.urdf.xacro], macro: a200}
     max_speed: 1.0
     lidar: {x_m: -0.1, mast_m: 0.25}
+    nav: {vx_max: 1.0, wz_max: 1.5, turning_radius: 0.5}
   warthog:
     kind: wheeled
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/w200/w200.urdf.xacro], macro: w200}
     max_speed: 4.0
     lidar: {x_m: 0.0, mast_m: 0.2}
+    nav: {vx_max: 2.0, wz_max: 1.5, turning_radius: 1.0}
   scout_mini:
     kind: wheeled
     urdf: {file: scout/scout_description/urdf/scout_mini.urdf, package: scout_description, package_dir: scout/scout_description,
            source: "https://github.com/agilexrobotics/ugv_gazebo_sim (humble)"}
     max_speed: 2.0
     lidar: {x_m: -0.05, mast_m: 0.25}
+    nav: {vx_max: 1.5, wz_max: 2.0, turning_radius: 0.4}
   spot:
     kind: legged
     usd: /Isaac/Robots/BostonDynamics/spot/spot.usd
     max_speed: 1.5
     camera: {inset_m: 0.0, height_m: 0.02}
     lidar: {x_m: -0.1, mast_m: 0.12}
+    nav: {vx_max: 1.2, vy_max: 0.5, wz_max: 1.5, turning_radius: 0.3}
   go2:
     kind: legged
     usd: /Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd
     max_speed: 1.0
     camera: {inset_m: 0.0, height_m: 0.02}
     lidar: {x_m: -0.05, mast_m: 0.10}
+    nav: {vx_max: 1.0, vy_max: 0.4, wz_max: 1.5, turning_radius: 0.3}

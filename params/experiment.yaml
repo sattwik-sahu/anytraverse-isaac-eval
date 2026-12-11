@@ -30,6 +30,25 @@ sim:
   render_hz: 20            # app frame rate = camera / ROS publish rate; capped at real time
   follow_cam_res: 640x480
 
-bag:
-  storage: mcap
-  compression: zstd
+bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never committed.
+  topics:
+    - /clock
+    - /tf
+    - /tf_static
+    - /odom
+    - /{robot}/robot_description
+    - /{robot}/joint_states
+    - /{robot}/cmd_vel
+    - /{robot}/camera/camera_info
+    - /{robot}/camera/image_raw/compressed
+    - /{robot}/follow_cam/image_raw/compressed
+    - /{robot}/lidar/points
+    - /trav_map
+    - /unc_map
+    - /state
+    - /cmd_vel
+    - /plan
+    - /local_costmap/costmap
+    - /global_costmap/costmap
+    - /eval/events
+    - /human_call/log

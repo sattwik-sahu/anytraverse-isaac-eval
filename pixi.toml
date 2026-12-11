@@ -32,6 +32,12 @@ pyyaml = "*"
 textual = "*"
 pytest = "*"
 pillow = ">=13.0.0,<14"
+ros-jazzy-robot-state-publisher = ">=3.3.4,<4"
+ros-jazzy-image-transport = ">=5.1.8,<6"
+ros-jazzy-compressed-image-transport = ">=4.0.7,<5"
+ros-jazzy-rosbag2 = ">=0.26.11,<0.27"
+ros-jazzy-rosbag2-storage-mcap = ">=0.26.11,<0.27"
+ros-jazzy-rosbag2-compression-zstd = ">=0.26.11,<0.27"
 
 [activation.env]
 ROS_DISTRO = "jazzy"
@@ -43,6 +49,8 @@ isaac_sim_package_path = "$HOME/isaacsim"
 scripts = ["tools/env/activate.sh"]
 
 [tasks]
+eval = { cmd = "tools/eval.sh", depends-on = ["build"], description = "THE entry point: grid -> run -> bag + metadata" }
+gen-configs = "python tools/gen_sim_configs.py"
 build = { cmd = "colcon --log-base ros2_ws/log build --symlink-install --build-base ros2_ws/build --install-base ros2_ws/install --base-paths ros2_ws/src external/IsaacSim-ros_workspaces/jazzy_ws/src/isaacsim_bringup external/anytraverse-ros-containerized/src/perception/anytraverse_ros/src/anytraverse_msgs --cmake-args -DBUILD_TESTING=OFF", description = "Build host ROS 2 packages" }
 zenoh = { cmd = "ros2 run rmw_zenoh_cpp rmw_zenohd", description = "Zenoh router (debug only; eval starts the containerized one)" }
 test = { cmd = "pytest -q ros2_ws/src", description = "Unit tests" }
