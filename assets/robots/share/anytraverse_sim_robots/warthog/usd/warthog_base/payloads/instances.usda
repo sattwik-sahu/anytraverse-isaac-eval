@@ -1,0 +1,248 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+def Scope "Instances"
+{
+    def Xform "chassis" (
+        prepend references = @./geometries.usd@</Geometries/chassis>
+    )
+    {
+        over "chassis" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/chassis/VisualMaterials/clearpath_black>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_black" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_black>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__estop_s7" (
+        prepend references = @./geometries.usd@</Geometries/tn__estop_s7>
+    )
+    {
+        over "tn__estop_s7" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__estop_s7/VisualMaterials/clearpath_red>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_red" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_red>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "fenders" (
+        prepend references = @./geometries.usd@</Geometries/fenders>
+    )
+    {
+        over "fenders" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/fenders/VisualMaterials/warthog_yellow>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "warthog_yellow" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/warthog_yellow>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "fenders_1" (
+        prepend references = @./geometries.usd@</Geometries/fenders>
+    )
+    {
+        over "fenders" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+
+    def Xform "rocker" (
+        prepend references = @./geometries.usd@</Geometries/rocker>
+    )
+    {
+        over "rocker" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/rocker/VisualMaterials/clearpath_black>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_black" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_black>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "light" (
+        prepend references = @./geometries.usd@</Geometries/light>
+    )
+    {
+        over "light" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/light/VisualMaterials/clearpath_white>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_white" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_white>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "light_1" (
+        prepend references = @./geometries.usd@</Geometries/light>
+    )
+    {
+        over "light" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/light_1/VisualMaterials/clearpath_red>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_red" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_red>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__difflink_bC" (
+        prepend references = @./geometries.usd@</Geometries/tn__difflink_bC>
+    )
+    {
+        over "tn__difflink_bC" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__difflink_bC/VisualMaterials/clearpath_light_grey>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_light_grey" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_light_grey>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__susplink_bC" (
+        prepend references = @./geometries.usd@</Geometries/tn__susplink_bC>
+    )
+    {
+        over "tn__susplink_bC" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/tn__susplink_bC/VisualMaterials/clearpath_light_grey>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_light_grey" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_light_grey>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "outdoor" (
+        prepend references = @./geometries.usd@</Geometries/outdoor>
+    )
+    {
+        over "outdoor" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/outdoor/VisualMaterials/clearpath_dark_grey>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "clearpath_dark_grey" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/clearpath_dark_grey>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "tn__chassiscollision_xN" (
+        prepend references = @./geometries.usd@</Geometries/tn__chassiscollision_xN>
+    )
+    {
+        over "tn__chassiscollision_xN" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            token purpose = "guide"
+        }
+    }
+}
+
