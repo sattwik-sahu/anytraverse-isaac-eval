@@ -1,0 +1,7 @@
+[submodule "external/IsaacSim-ros_workspaces"]
+	path = external/IsaacSim-ros_workspaces
+	url = https://github.com/isaac-sim/IsaacSim-ros_workspaces.git
+[submodule "external/anytraverse-ros-containerized"]
+	path = external/anytraverse-ros-containerized
+	url = https://github.com/sattwik-sahu/anytraverse-ros-containerized.git
+	branch = robots/tamu-warthog
