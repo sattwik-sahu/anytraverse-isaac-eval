@@ -155,3 +155,17 @@ data/runs/*.json  data/index.json  data/bags/ (gitignored)
   - the bag is in `data/bags/` with the correct name
   - `data/runs/*.json` is written and the grid cell turns green
   - the HOC panel's Send/OK reach `/human_call`, and the lap-2 HOC count ≤ lap 1
+
+## Spike findings (phase 0, 2026-12-11)
+| Check | Result | Consequence |
+|---|---|---|
+| Isaac 6.2 bridge over Zenoh via stock `isaacsim_bringup` | **fails**: `run_isaacsim.py` strips pixi paths, so no `librmw_zenoh_cpp`, and sim_control can't import rclpy | `tools/run_isaac.sh` starts Isaac from a clean env with Isaac's internal Jazzy libs + a 3-lib shim ament prefix (`librmw_zenoh_cpp`, `libzenohc`, `libtracetools`). The bringup launch passes `standalone` through that wrapper |
+| Full pixi env for Isaac | fails (conda libs shadow Isaac python: `No module named zlib`) | never put `$CONDA_PREFIX/lib` on Isaac's `LD_LIBRARY_PATH` |
+| `/clock` + all `simulation_interfaces` services from the pixi side | **OK** over Zenoh | — |
+| `/load_world` (w5, 0.5 GB usdz) | OK, ~20 s; requires sim stopped/paused; **replaces the stage**, so graphs added beforehand are gone | `/clock` graph lives in the robot USD (spawned after the world) |
+| `/spawn_entities` robot USD at pose | OK | — |
+| `/set_entity_state` on the robot root Xform | no effect on physics (root Xform stays put; bodies keep driving) | custom `/eval/reset_robot` service in `eval_app.py` (articulation API, main-thread queue) |
+| `/set_entity_state` on the articulation root link while playing | **crashes Isaac** | same as above; never call it on robot links |
+| Empty stage FPS | ~220–250 | — |
+| w5 + jackal (no camera/lidar render), headless | ~29 Hz app loop, Isaac ~4 GB VRAM | sensor rendering and the optimisations are measured in phase 1/2 |
+| Crash reporter | uploads minidumps to NVIDIA by default | `eval_app` sets `/crashreporter/enabled=false` |
