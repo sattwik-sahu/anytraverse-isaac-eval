@@ -37,6 +37,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--robot")
     ap.add_argument("--world")
+    ap.add_argument("--bag", choices=["lite", "full"], help="bag profile for this session (default: bag.profile in params)")
     a = ap.parse_args()
     params = Params.load()
     user, isaac = ask_identity()
@@ -59,7 +60,7 @@ def main() -> None:
             for p in problems:
                 log(f"\033[31mcannot run:\033[0m {p}")
         else:
-            Runner(params, cell, user, isaac).run()
+            Runner(params, cell, user, isaac, bag_profile=a.bag).run()
         if a.robot and a.world:
             return
         input("Press Enter to go back to the grid ... ")

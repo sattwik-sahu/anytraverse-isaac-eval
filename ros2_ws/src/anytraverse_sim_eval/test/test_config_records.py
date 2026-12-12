@@ -52,3 +52,14 @@ def test_records_index_and_completion(tmp_path):
     assert index["users"] == ["ann", "bob"]
     assert [r["run_id"] for r in index["runs"]] == ["r1", "r2", "r3"]
     assert index["runs"][0]["hoc_requests"] == [3]
+
+
+def test_bag_profiles_and_world_prompts():
+    p = config.Params.load()
+    lite, full = p.bag_topics("go2", "lite"), p.bag_topics("go2", "full")
+    assert "/go2/lidar/points" not in lite and "/go2/lidar/points" in full
+    assert set(lite) < set(full)
+    assert p.bag_topics("go2") == (full if p.bag["profile"] == "full" else lite)
+    for w in p.worlds:
+        assert p.cell("go2", w).init_prompt  # every world resolves to a prompt
+    assert "sand" in p.cell("go2", "w5_scrubland_windy").init_prompt
