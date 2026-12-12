@@ -7,6 +7,7 @@ AnyTraverse scores the camera image against its **preferences**: `<what>: <weigh
 ## The HOC panel
 
 ![HOC panel](../assets/foxglove/hoc-panel.png){ width="420" }
+
 *The HOC panel after sending `sand: 1; gravel: 1` during an `UNKNOWN_SCENE` call (rendered outside Foxglove).*
 
 | Part | What it does |
