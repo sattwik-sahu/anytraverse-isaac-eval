@@ -1,22 +1,41 @@
 """cmd_vel -> locomotion policy for the legged robots (runs inside isaac/eval_app.py).
 
-No training: uses the flat-terrain policies bundled with Isaac Sim 6.2 (isaacsim.robot.policy.examples, Spot and
-Go2 specs; weights are downloaded from NVIDIA's asset server and cached). The generic RobotPolicyRunner owns the
-policy; this class feeds it /<robot>/cmd_vel on every physics step and restarts it after a teleport.
+Policies (`policy:` in tools/robots/specs.yaml):
+  spot         Isaac Sim 6.2's bundled flat-terrain Spot policy (downloaded from NVIDIA's asset server, cached)
+  go2          Isaac Sim 6.2's bundled flat-terrain Go2 policy (same)
+  go2_offroad  blind Go2 policy trained for the eval worlds' rolling terrain (training/go2_rough/), stored in
+               assets/policies/go2_offroad/ (LFS); same 48-dim observations / 12 joint actions as the bundled one
+The generic RobotPolicyRunner owns the policy; this class feeds it /<robot>/cmd_vel on every physics step and
+restarts it after a teleport.
 """
 
 from __future__ import annotations
 
 import threading
 import time
+from pathlib import Path
 
 import carb
 import numpy as np
 from geometry_msgs.msg import Twist
 from isaacsim.core.simulation_manager import IsaacEvents, SimulationManager
-from isaacsim.robot.policy.examples import RobotPolicyRunner, get_go2_spec, get_spot_spec
+from isaacsim.robot.policy.examples import PolicyArtifact, RobotPolicyRunner, get_go2_spec, get_spot_spec
 
-SPECS = {"spot": get_spot_spec, "go2": get_go2_spec}
+GO2_OFFROAD_DIR = Path(__file__).resolve().parents[1] / "assets" / "policies" / "go2_offroad"
+GO2_OFFROAD_SHA256 = "554650e50011b17e2df4801605ade2201ae1a7120a8ccd519ba9583c9149d9ea"  # sha256 of policy.pt, pinned here (TorchScript needs a trusted digest)
+
+
+def get_go2_offroad_spec():
+    """The bundled Go2 spec with our offroad policy files instead of NVIDIA's flat-terrain ones."""
+    d = GO2_OFFROAD_DIR
+    if not (d / "policy.pt").is_file() or (d / "policy.pt").stat().st_size < 1024:
+        raise FileNotFoundError(f"{d / 'policy.pt'} missing or an LFS pointer: run `git lfs pull --include 'assets/policies/**'`")
+    artifact = PolicyArtifact.from_files(str(d / "policy.pt"), str(d / "env.yaml"), str(d / "IO_descriptors.yaml"),
+                                         model_sha256=GO2_OFFROAD_SHA256)
+    return get_go2_spec(name="go2_offroad_blind", engines={"physx": artifact})
+
+
+SPECS = {"spot": get_spot_spec, "go2": get_go2_spec, "go2_offroad": get_go2_offroad_spec}
 CMD_TIMEOUT_S = 0.5   # no cmd_vel for this long (wall time) -> stand still
 
 

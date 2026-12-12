@@ -50,7 +50,7 @@ robots:
     kind: legged
     usd: /Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd
     base_body: base
-    policy: go2          # isaacsim.robot.policy.examples bundled flat-terrain policy
+    policy: go2_offroad  # blind offroad policy trained for these worlds (training/go2_rough, assets/policies/go2_offroad)
     max_speed: 1.0
     camera: {inset_m: 0.0, height_m: 0.02}
     lidar: {x_m: -0.05, mast_m: 0.10}

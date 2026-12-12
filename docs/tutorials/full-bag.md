@@ -1,7 +1,7 @@
 # Record a video (full bag)
 
 By default the bag uses the **lite** profile: cameras (JPEG), maps (PNG), TF, odometry, AnyTraverse state, the Nav2
-plan and local costmap, events and HOC logs. That's about 3 MB/s. It leaves out the two biggest streams:
+plan and local costmap, events and HOC logs. It leaves out two big streams (the full profile measured ~7 MB/s; the lidar alone is ~2 MB/s raw):
 
 | Left out in `lite` | Why you might want it |
 |---|---|
@@ -26,7 +26,7 @@ bag:
 ```
 
 !!! warning "Disk"
-    `full` writes about 7 MB/s, so a 15-minute lap is ~6 GB. Check free space before a long session.
+    `full` writes about 7 MB/s, so a 15-minute lap is about 6 GB. Check free space before a long session.
 
 ## Add or remove topics
 

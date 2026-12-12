@@ -44,7 +44,7 @@ sim:
   follow_cam_res: 640x480
 
 bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never committed.
-  profile: lite            # lite = `topics` only (~3 MB/s). full = `topics` + `full_topics` (~7 MB/s; videos, lidar plots).
+  profile: lite            # lite = `topics` only. full = `topics` + `full_topics` (~7 MB/s; videos, lidar plots).
                            # one run only: pixi run eval --bag full
   topics:
     - /clock
