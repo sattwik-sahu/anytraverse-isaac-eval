@@ -1,7 +1,7 @@
 # Record a video (full bag)
 
-By default the bag uses the **lite** profile: cameras (JPEG), maps (PNG), TF, odometry, AnyTraverse state, the Nav2
-plan and local costmap, events and HOC logs. It leaves out two big streams (the full profile measured ~7 MB/s; the lidar alone is ~2 MB/s raw):
+The default **lite** bag has cameras, maps, TF, odometry, AnyTraverse state, the plan, local costmap, events and
+HOC logs. It leaves out two big streams:
 
 | Left out in `lite` | Why you might want it |
 |---|---|
@@ -15,8 +15,7 @@ pixi run eval -- --bag full
 pixi run eval -- --bag full --robot spot --world w3_foothills_morning
 ```
 
-The flag holds for the whole session (every cell you run until you quit the grid). The run record stores
-which profile was used (`bag.profile`).
+The flag holds until you quit the grid; each record stores its profile.
 
 ## Make it the default
 
@@ -30,11 +29,9 @@ bag:
 
 ## Add or remove topics
 
-`bag.topics` is always recorded; `bag.full_topics` is added with `full`. `{robot}` is replaced by the robot's
-name. See [Experiment parameters → bag](../parameters/experiment.md#bag).
+`bag.topics` is always recorded, `bag.full_topics` only with `full` ([details](../parameters/experiment.md#bag)).
 
 ## Making the video
 
-Open the bag in Foxglove (*Open local file* → the `.mcap` in `data/bags/<run>/`), use the same layout, and screen
-record. The follow camera (`/<robot>/follow_cam/image_raw/compressed`) is the best camera for video: it trails the
-robot at a fixed distance with smoothing.
+Open the `.mcap` from `data/bags/<run>/` in Foxglove with the same layout and screen-record. The follow camera
+(`/<robot>/follow_cam/image_raw/compressed`) makes the best shots.

@@ -1,6 +1,7 @@
 [project]
 site_name = "AnyTraverse × Isaac Sim evaluation"
-site_description = "Evaluate AnyTraverse (VLM traversability + human operator calls + history) in 6 offroad Isaac Sim worlds with 6 robots"
+site_description = "Evaluate AnyTraverse (VLM traversability + human operator calls + history) in 6 offroad Isaac Sim worlds with 5 robots"
+extra_css = ["stylesheets/extra.css"]
 site_url = "https://sattwik-sahu.github.io/anytraverse-isaac-eval/"
 repo_url = "https://github.com/sattwik-sahu/anytraverse-isaac-eval"
 repo_name = "anytraverse-isaac-eval"
@@ -42,6 +43,10 @@ nav = [
 
 [project.theme]
 language = "en"
+logo = "assets/brand/logo-mark.svg"
+favicon = "assets/brand/logo.svg"
+font.text = "Inter"
+font.code = "JetBrains Mono"
 features = [
   "content.code.annotate",
   "content.code.copy",
@@ -62,16 +67,16 @@ features = [
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
-primary = "teal"
-accent = "amber"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
-primary = "teal"
-accent = "amber"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
 
