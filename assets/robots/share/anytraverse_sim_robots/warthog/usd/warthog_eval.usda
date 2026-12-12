@@ -22,7 +22,7 @@ def Xform "warthog" (
             }
         }
     }
-    prepend references = @warthog_base_1/warthog_base.usda@
+    prepend references = @warthog_base/warthog_base.usda@
     variants = {
         string Physics = "physx"
     }

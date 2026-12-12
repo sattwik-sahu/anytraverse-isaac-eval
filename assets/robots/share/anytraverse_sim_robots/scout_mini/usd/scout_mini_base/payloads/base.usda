@@ -4,7 +4,7 @@
         string creator = "URDF USD Converter v0.3.2"
     }
     defaultPrim = "scout_mini"
-    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/scout_mini/usd/scout_mini_base/.asset-transformer-o1x9xar6/payloads/base.usd
+    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/scout_mini/usd/scout_mini_base/.asset-transformer-xxcnnz5s/payloads/base.usd
 """
     endTimeCode = 1000000
     kilogramsPerUnit = 1

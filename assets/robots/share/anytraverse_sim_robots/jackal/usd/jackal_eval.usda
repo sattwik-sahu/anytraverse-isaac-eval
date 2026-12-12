@@ -22,7 +22,7 @@ def Xform "jackal" (
             }
         }
     }
-    prepend references = @jackal_base_1/jackal_base.usda@
+    prepend references = @jackal_base/jackal_base.usda@
     variants = {
         string Physics = "physx"
     }

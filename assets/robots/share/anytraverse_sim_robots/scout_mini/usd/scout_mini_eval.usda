@@ -22,7 +22,7 @@ def Xform "scout_mini" (
             }
         }
     }
-    prepend references = @scout_mini_base_1/scout_mini_base.usda@
+    prepend references = @scout_mini_base/scout_mini_base.usda@
     variants = {
         string Physics = "physx"
     }

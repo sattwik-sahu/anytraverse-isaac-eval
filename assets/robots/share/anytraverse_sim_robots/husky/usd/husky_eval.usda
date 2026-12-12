@@ -22,7 +22,7 @@ def Xform "husky" (
             }
         }
     }
-    prepend references = @husky_base_1/husky_base.usda@
+    prepend references = @husky_base/husky_base.usda@
     variants = {
         string Physics = "physx"
     }

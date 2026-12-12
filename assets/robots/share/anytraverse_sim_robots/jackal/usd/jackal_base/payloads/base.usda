@@ -4,7 +4,7 @@
         string creator = "URDF USD Converter v0.3.2"
     }
     defaultPrim = "jackal"
-    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/jackal/usd/jackal_base/.asset-transformer-yuq54vqa/payloads/base.usd
+    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/jackal/usd/jackal_base/.asset-transformer-ic6w6i4w/payloads/base.usd
 """
     endTimeCode = 1000000
     kilogramsPerUnit = 1
