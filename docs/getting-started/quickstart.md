@@ -18,7 +18,7 @@ pixi run eval -- --robot jackal --world w5_scrubland_windy        # skips the gr
    See [Answer operator calls](../tutorials/hoc.md).
 5. **Wait for both laps**, or press ++ctrl+c++ to abort. Everything is shut down cleanly either way.
 
-![Follow camera, Jackal in w5](../assets/gifs/jackal_w5_follow.gif){ width="640" }
+![Follow camera, Jackal in w5](../assets/gifs/jackal_w5_follow_cam.gif){ width="640" }
 
 You now have:
 

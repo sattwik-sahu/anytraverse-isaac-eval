@@ -76,7 +76,7 @@ Press ++enter++: recording starts. Then, for each lap (`protocol.laps`, default 
 4. the robot is teleported back to the start, its velocities zeroed (legged robots stand back up), and both
    costmaps cleared. Nothing is restarted, so **AnyTraverse keeps its history**.
 
-![Follow camera](../assets/gifs/jackal_w5_follow.gif){ width="640" }
+![Follow camera](../assets/gifs/jackal_w5_follow_cam.gif){ width="640" }
 
 !!! info "Times are sim time"
     Timeouts use the simulation clock, so a slower machine gets the same budget. Legged robots run physics at
