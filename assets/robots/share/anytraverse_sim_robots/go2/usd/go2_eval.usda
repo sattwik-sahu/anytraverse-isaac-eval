@@ -16,7 +16,7 @@ def Xform "go2" (
                 double max_speed = 1
                 string name = "go2"
                 string namespace = "go2"
-                string policy = "go2"
+                string policy = "go2_offroad"
                 double track = 0
                 double wheel_radius = 0
             }

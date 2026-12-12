@@ -5,15 +5,28 @@ robots: [jackal, husky, warthog, scout_mini, spot, go2]
 
 worlds:
   # pair: spawn -> goal from assets/worlds/<world>/nav/experiments.yaml (s1..s8 / g1..g8)
-  # init_prompt (optional): overrides the global one for this world
-  w1_subtropical_wet:   {pair: [s1, g1]}
-  w2_woodland_dry:      {pair: [s1, g1]}
-  w3_foothills_morning: {pair: [s1, g1]}
-  w4_forest_trail_fog:  {pair: [s1, g1]}
-  w5_scrubland_windy:   {pair: [s1, g1]}
-  w6_snow_conifer:      {pair: [s1, g1]}
+  # init_prompt: AnyTraverse's starting preferences for this world ("<what>: <weight>; ...", weight -1..1).
+  #   Picked from what each world contains (nav/metadata.json "counts"). Delete it to use the global one below.
+  w1_subtropical_wet:
+    pair: [s1, g1]
+    init_prompt: "forest floor: 1; grass: 1; trail: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1"
+  w2_woodland_dry:
+    pair: [s1, g1]
+    init_prompt: "dry grass: 1; dirt: 1; gravel: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1"
+  w3_foothills_morning:
+    pair: [s1, g1]
+    init_prompt: "grass: 1; dirt: 1; gravel: 1; tree: -1; boulder: -1; rock: -1; log: -1; water: -1"
+  w4_forest_trail_fog:
+    pair: [s1, g1]
+    init_prompt: "trail: 1; forest floor: 1; grass: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1"
+  w5_scrubland_windy:
+    pair: [s1, g1]
+    init_prompt: "dirt: 1; gravel: 1; sand: 1; bush: -1; tree: -1; boulder: -1; rock: -1"
+  w6_snow_conifer:
+    pair: [s1, g1]
+    init_prompt: "snow: 1; trail: 1; tree: -1; rock: -1; log: -1; ice: -1; water: -1"
 
-# AnyTraverse initial traversability preferences ("<prompt>: <weight>; ...")
+# Fallback for worlds without their own init_prompt. AnyTraverse initial traversability preferences ("<prompt>: <weight>; ...")
 init_prompt: "trail: 1; grass: 1; dirt: 1; tree: -1; rock: -1; water: -1"
 
 protocol:
@@ -31,6 +44,8 @@ sim:
   follow_cam_res: 640x480
 
 bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never committed.
+  profile: lite            # lite = `topics` only. full = `topics` + `full_topics` (~7 MB/s; videos, lidar plots).
+                           # one run only: pixi run eval --bag full
   topics:
     - /clock
     - /tf
@@ -42,13 +57,14 @@ bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never c
     - /{robot}/camera/camera_info
     - /{robot}/camera/image_raw/compressed
     - /{robot}/follow_cam/image_raw/compressed
-    - /{robot}/lidar/points
     - /trav_map/compressed
     - /unc_map/compressed
     - /state
     - /cmd_vel
     - /plan
     - /local_costmap/costmap
-    - /global_costmap/costmap
     - /eval/events
     - /human_call/log
+  full_topics:
+    - /{robot}/lidar/points
+    - /global_costmap/costmap

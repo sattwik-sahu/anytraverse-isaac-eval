@@ -227,8 +227,9 @@ class EvalNode:
 class Runner:
     """Runs one grid cell for one evaluator."""
 
-    def __init__(self, params: Params, cell: Cell, user: str, isaac_path: str) -> None:
+    def __init__(self, params: Params, cell: Cell, user: str, isaac_path: str, bag_profile: str | None = None) -> None:
         self.p, self.cell, self.user, self.isaac_path = params, cell, user, isaac_path
+        self.bag_profile = bag_profile or params.bag.get("profile", "lite")
         self.world, self.robot = World(cell.world), Robot(cell.robot)
         self.start, self.goal = self.world.point(cell.start), self.world.point(cell.goal)
         self.started = dt.datetime.now().astimezone()
@@ -296,7 +297,7 @@ class Runner:
         self.bag_dir.parent.mkdir(parents=True, exist_ok=True)
         self.procs.start("rosbag", [
             "ros2", "bag", "record", "-o", str(self.bag_dir), "--storage", "mcap",
-            "--storage-preset-profile", "zstd_fast", "--use-sim-time", *self.p.bag_topics(self.robot.name)])
+            "--storage-preset-profile", "zstd_fast", "--use-sim-time", *self.p.bag_topics(self.robot.name, self.bag_profile)])
         log(f"recording -> {self.bag_dir}")
 
     # -------------------------------------------------- laps
@@ -386,7 +387,7 @@ class Runner:
             "finished_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
             "protocol": self.p.protocol, "sim": self.p.sim,
             "laps": [vars(lap) for lap in self.laps],
-            "bag": {"dir": f"data/bags/{self.run_id}", "size_mb": round(sum(f.stat().st_size for f in bag_files) / 1e6, 1)},
+            "bag": {"dir": f"data/bags/{self.run_id}", "profile": self.bag_profile, "size_mb": round(sum(f.stat().st_size for f in bag_files) / 1e6, 1)},
             "versions": {
                 "isaaclab_experiments": git_sha(root),
                 "anytraverse-ros-containerized": git_sha(root / "external" / "anytraverse-ros-containerized"),

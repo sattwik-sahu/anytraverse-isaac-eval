@@ -48,8 +48,18 @@ class Params:
         start, goal = w.get("pair", ["s1", "g1"])
         return Cell(robot, world, start, goal, str(w.get("init_prompt", self.init_prompt)))
 
-    def bag_topics(self, robot: str) -> list[str]:
-        return [t.format(robot=robot) for t in self.bag["topics"]]
+    def bag_topics(self, robot: str, profile: str | None = None) -> list[str]:
+        """Topics to record for ``robot``.
+
+        Args:
+            robot: Robot name, fills ``{robot}`` in the topic list.
+            profile: ``lite`` (``bag.topics``) or ``full`` (plus ``bag.full_topics``). None: ``bag.profile``.
+        """
+        profile = profile or self.bag.get("profile", "lite")
+        if profile not in ("lite", "full"):
+            raise ValueError(f"bag profile must be lite or full, got {profile!r}")
+        topics = list(self.bag["topics"]) + (list(self.bag.get("full_topics", [])) if profile == "full" else [])
+        return [t.format(robot=robot) for t in topics]
 
 
 # ------------------------------------------------------------------ .env (evaluator identity, local paths)
