@@ -3,25 +3,27 @@
 ## Robots
 
 Every robot has the same sensors: an onboard camera (OAK-D Pro W optics, 640×480, 95° HFOV, tilted 10° down) at
-the front top, and an Ouster OS1-32 lidar on a mast.
+the front top, shown with the OAK-D Pro W body from Isaac's assets, and an Ouster OS1-32 lidar on a short mast
+(5 cm on the dogs, 8–15 cm on the wheeled robots).
+
+!!! note "Lidar self-hits"
+    With the short masts, the lowest lidar beams hit the front of the robot's own deck (a few hundred points
+    0.4–0.6 m from the lidar on Scout, Husky and Spot; none on Go2). They are behind the camera, so the
+    semantic layer, which keeps only points that project into the image, never marks them. Keep this in mind
+    if you add a lidar-only costmap layer: filter the robot's own box first.
 
 | | | |
 |---|---|---|
-| ![Jackal](../assets/robots/jackal.jpg) **Clearpath Jackal**: small, skid-steer, 1.5 m/s | ![Husky](../assets/robots/husky.jpg) **Clearpath Husky**: medium, skid-steer, 1.0 m/s | ![Warthog](../assets/robots/warthog.jpg) **Clearpath Warthog**: large, skid-steer, 2.0 m/s |
-| ![Scout Mini](../assets/robots/scout_mini.jpg) **AgileX Scout Mini**: small, skid-steer, 1.5 m/s | ![Spot](../assets/robots/spot.jpg) **Boston Dynamics Spot**: legged, 1.2 m/s | ![Go2](../assets/robots/go2.jpg) **Unitree Go2**: legged, 1.0 m/s |
+| ![Husky](../assets/robots/husky.jpg) **Clearpath Husky**: medium, skid-steer, 1.0 m/s | ![Warthog](../assets/robots/warthog.jpg) **Clearpath Warthog**: large, skid-steer, 2.0 m/s | ![Scout 2.0](../assets/robots/scout_v2.jpg) **AgileX Scout 2.0**: outdoor, skid-steer, 1.5 m/s |
+| ![Spot](../assets/robots/spot.jpg) **Boston Dynamics Spot**: legged, 1.2 m/s | ![Go2](../assets/robots/go2.jpg) **Unitree Go2**: legged, 1.0 m/s |
 
 | Robot | Footprint (m) | Drive | Locomotion | Physics |
 |---|---|---|---|---|
-| Jackal | 0.50 × 0.43 | differential (4 wheels) | — | 60 Hz |
 | Husky | 0.87 × 0.67 | differential (4 wheels) | — | 60 Hz |
 | Warthog | 1.52 × 1.39 | differential (4 wheels) | — | 60 Hz |
-| Scout Mini | 0.62 × 0.59 | differential (4 wheels) | — | 60 Hz |
+| Scout 2.0 | 0.93 × 0.70 | differential (4 wheels) | — | 60 Hz |
 | Spot | 0.87 × 0.44 | legged | Isaac Sim's bundled flat-terrain policy | 500 Hz |
 | Go2 | 0.57 × 0.32 | legged | blind offroad policy trained for these worlds ([details](../parameters/policies.md)) | 200 Hz |
-
-!!! note "The Jackal is black"
-    Clearpath's Jackal model is black (with a dark grey top plate), like the real robot. That's correct, not a
-    missing texture.
 
 ## Worlds
 

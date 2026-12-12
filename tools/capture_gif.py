@@ -2,7 +2,7 @@
 
 Needs the Isaac app running (pixi run tools/run_isaac.sh isaac/eval_app.py) and a Zenoh router:
 
-    pixi run python tools/capture_gif.py --world w5_scrubland_windy --robot jackal --vx 1.0 --wz 0.1 --seconds 20
+    pixi run python tools/capture_gif.py --world w5_scrubland_windy --robot husky --vx 1.0 --wz 0.1 --seconds 20
 
 Loads the world, spawns the robot at --start, plays, waits --settle s, then publishes the constant command on
 /<robot>/cmd_vel and saves every --every-th frame of /<robot>/<camera>/image_raw to docs/assets/gifs/ (or --out).

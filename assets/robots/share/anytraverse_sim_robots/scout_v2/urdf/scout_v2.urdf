@@ -1,0 +1,207 @@
+<?xml version="1.0"?>
+<robot name="scout_v2">
+  <link name="base_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/base_link.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0.008" />
+      <geometry>
+        <box size="0.925 0.38 0.21" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0.034999999999999996" />
+      <geometry>
+        <box size="0.15416666666666667 0.627 0.06999999999999999" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="inertial_link">
+    <inertial>
+      <mass value="50" />
+      <origin xyz="0.0 0.0 0.0" />
+      <inertia ixx="0.7854166666666668" ixy="0" ixz="0" iyy="3.7488541666666673" iyz="0" izz="4.1667708333333335" />
+    </inertial>
+  </link>
+  <joint name="inertial_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="base_link" />
+    <child link="inertial_link" />
+  </joint>
+  <link name="front_right_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="front_right_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="front_right_wheel_link" />
+    <origin rpy="3.14 0 0" xyz="0.249 -0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 -1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="front_left_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="front_left_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="front_left_wheel_link" />
+    <origin rpy="0 0 0" xyz="0.249 0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="rear_left_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="rear_left_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_left_wheel_link" />
+    <origin rpy="0 0 0" xyz="-0.249 0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="rear_right_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="rear_right_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_right_wheel_link" />
+    <origin rpy="3.14 0 0" xyz="-0.249 -0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 -1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="camera_link" />
+  <joint name="camera_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="camera_link" />
+    <origin xyz="0.4149 0.0000 0.1512" rpy="0.000000 0.174533 0.000000" />
+  </joint>
+  <link name="camera_optical_frame" />
+  <joint name="camera_optical_frame_joint" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+    <origin xyz="0.0000 0.0000 0.0000" rpy="-1.570796 0.000000 -1.570796" />
+  </joint>
+  <link name="lidar_link" />
+  <joint name="lidar_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="lidar_link" />
+    <origin xyz="-0.1000 0.0000 0.1962" rpy="0.000000 0.000000 0.000000" />
+  </joint>
+  <link name="lidar_mast">
+    <visual>
+      <geometry>
+        <cylinder radius="0.02" length="0.08" />
+      </geometry>
+      <material name="mast">
+        <color rgba="0.08 0.08 0.08 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="camera_body">
+    <visual>
+      <geometry>
+        <box size="0.031 0.1 0.04" />
+      </geometry>
+      <material name="camera_body">
+        <color rgba="0.15 0.15 0.17 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="camera_body_joint" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_body" />
+    <origin xyz="-0.0206 0.0000 -0.0096" rpy="0 0 0" />
+  </joint>
+  <joint name="lidar_mast_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="lidar_mast" />
+    <origin xyz="-0.1000 0.0000 0.1562" rpy="0 0 0" />
+  </joint>
+</robot>

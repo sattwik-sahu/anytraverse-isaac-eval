@@ -4,7 +4,7 @@
         string creator = "URDF USD Converter v0.3.2"
     }
     defaultPrim = "warthog"
-    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/warthog/usd/warthog_base/.asset-transformer-grm9k4bk/payloads/base.usd
+    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/warthog/usd/warthog_base/.asset-transformer-1x0b111x/payloads/base.usd
 """
     endTimeCode = 1000000
     kilogramsPerUnit = 1

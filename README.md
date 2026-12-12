@@ -1,9 +1,9 @@
 # AnyTraverse × Isaac Sim — experimental evaluation
 
 Shareable pipeline to evaluate [AnyTraverse](https://github.com/sattwik-sahu/anytraverse_ros) (traversability +
-human operator calls + scene history) in six offroad Isaac Sim 6.2 worlds with six robots.
+human operator calls + scene history) in six offroad Isaac Sim 6.2 worlds with five robots.
 
-![The six robots](docs/assets/robots/robots_grid.jpg)
+![The five robots](docs/assets/robots/robots_grid.jpg)
 
 ```bash
 git clone --recurse-submodules https://github.com/sattwik-sahu/anytraverse-isaac-eval.git

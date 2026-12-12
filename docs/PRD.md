@@ -2,7 +2,7 @@
 
 ## Context
 Goal: a repeatable, shareable sim evaluation of AnyTraverse (VLM traversability + human operator call (HOC) + scene
-history) on 6 pre-built offroad worlds × 6 robots. A friend clones the repo, picks a robot×world cell in a TUI, and
+history) on 6 pre-built offroad worlds × 5 robots (see Changes 2026-12-12b). A friend clones the repo, picks a robot×world cell in a TUI, and
 the pipeline runs headless Isaac Sim 6.2 plus the containerized AnyTraverse/Nav2 stack. They monitor and send HOCs from
 Foxglove and get a named rosbag plus metadata. One experiment = N laps (default 2) of start→goal, teleporting back
 between laps. AnyTraverse history is kept and costmaps are cleared, which isolates how much history cuts HOCs.
@@ -204,3 +204,12 @@ says "whole run"), and local vs. global `pointcloud_topic` differ (`/warthog/ous
 | Go2 policy | Blind (48-dim, same IO as the bundled policy) offroad policy trained with Isaac Lab 3.0 (container `nvcr.io/nvidia/isaac-lab:3.0.0`, PhysX) on waves / slopes ≤ 22° / 1–6 cm rough ground, stock randomizations; `training/go2_rough/`; weights in `assets/policies/go2_offroad/` (LFS); `policy: go2_offroad` |
 | Robots | Visible lidar mast (USD + URDF, render only). Materials verified for all six (`tools/render_robot_preview.py`); the Jackal is black by design |
 | Docs | Zensical site from `docs/` (wiki pages moved there), deployed to GitHub Pages on pushes to `main` touching `docs/**` |
+
+## Changes 2026-12-12b (maintainer)
+
+| Topic | Decision |
+|---|---|
+| Robot set | 5 robots: husky, warthog, **scout_v2** (AgileX Scout 2.0, outdoor; `ugv_gazebo_sim` `scout_v2.xacro`), spot, go2. Jackal removed; Scout Mini (indoor) replaced by Scout 2.0 |
+| Lidar mast | Per robot, low: 5 cm on the dogs, 8 cm Scout, 12 cm Husky, 15 cm Warthog. Lowest beams hit the robot's front deck; those points are behind the camera so the semantic layer drops them |
+| Camera body | Isaac's `Sensors/Luxonis/OAK-D_Pro_W_PoE` mesh referenced under `camera_link` (its own cameras/IMU deactivated), lens 5 mm behind our optical centre; box visual in the URDF for Foxglove |
+| Training physics | PhysX kept (deployment is Isaac Sim PhysX). Newton (`PHYSICS=newton_mjwarp`) measured ~13 % faster per iteration; available in `train.sh`, not used for the shipped policy |

@@ -35,7 +35,7 @@ def Xform "warthog" (
             def Xform "camera_link"
             {
                 quatd xformOp:orient = (0.9961946980917455, 0, 0.08715574274765817, 0)
-                double3 xformOp:translate = (0.7121877207284693, 0, 0.5970846033096313)
+                double3 xformOp:translate = (0.7121877207284693, 0, 0.5720846033096314)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
                 def Xform "camera_optical_frame"
@@ -54,6 +54,57 @@ def Xform "warthog" (
                         uniform token[] xformOpOrder = ["xformOp:orient"]
                     }
                 }
+
+                def Xform "camera_body"
+                {
+                    quatd xformOp:orient = (0.7071067811865476, 0, 0, 0.7071067811865475)
+                    double3 xformOp:translate = (-0.0151, -0.04464, 0.0069)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+                    def Xform "oak_d_pro_w" (
+                        prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Sensors/Luxonis/OAK-D_Pro_W_PoE/oak_d_pro_w_poe.usd@
+                    )
+                    {
+                        over "OAK_D_Pro_W_PoE"
+                        {
+                            over "Camera_pseudo_depth" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_rgb_imx378" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_left_ov9282" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Camera_right_ov9282" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Imu_Sensor" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "TemplateRenderProducts" (
+                                active = false
+                            )
+                            {
+                            }
+                        }
+                    }
+                }
             }
 
             def Xform "lidar_link" (
@@ -64,7 +115,7 @@ def Xform "warthog" (
             )
             {
                 quatd xformOp:orient = (1, 0, 0, 0)
-                double3 xformOp:translate = (0, 0, 0.7370846033096314)
+                double3 xformOp:translate = (0, 0, 0.6870846033096314)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
                 over "sensor"
@@ -79,10 +130,10 @@ def Xform "warthog" (
             def Cylinder "lidar_mast"
             {
                 uniform token axis = "Z"
-                double height = 0.2
+                double height = 0.15
                 color3f[] primvars:displayColor = [(0.08, 0.08, 0.08)]
                 double radius = 0.02
-                double3 xformOp:translate = (0, 0, 0.6370846033096313)
+                double3 xformOp:translate = (0, 0, 0.6120846033096313)
                 uniform token[] xformOpOrder = ["xformOp:translate"]
             }
         }

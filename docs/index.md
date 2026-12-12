@@ -1,6 +1,6 @@
 # AnyTraverse × Isaac Sim evaluation
 
-Run [AnyTraverse](https://github.com/sattwik-sahu/anytraverse_ros) in six offroad Isaac Sim 6.2 worlds with six robots,
+Run [AnyTraverse](https://github.com/sattwik-sahu/anytraverse_ros) in six offroad Isaac Sim 6.2 worlds with five robots,
 and record what it does.
 
 AnyTraverse marks what the robot may drive on from the camera image, using a vision-language model and a prompt
@@ -15,7 +15,7 @@ HOC count in lap 2 shows what history saves.
 pixi run eval   # the only command you need
 ```
 
-![The six robots](assets/robots/robots_grid.jpg)
+![The five robots](assets/robots/robots_grid.jpg)
 
 | | | |
 |---|---|---|

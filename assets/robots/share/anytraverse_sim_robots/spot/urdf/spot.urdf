@@ -15,7 +15,7 @@
   <joint name="camera_link_joint" type="fixed">
     <parent link="base_link" />
     <child link="camera_link" />
-    <origin xyz="0.4440 0.0000 0.1149" rpy="0.000000 0.174533 0.000000" />
+    <origin xyz="0.4440 0.0000 0.1299" rpy="0.000000 0.174533 0.000000" />
   </joint>
   <link name="camera_optical_frame" />
   <joint name="camera_optical_frame_joint" type="fixed">
@@ -27,21 +27,36 @@
   <joint name="lidar_link_joint" type="fixed">
     <parent link="base_link" />
     <child link="lidar_link" />
-    <origin xyz="-0.1000 0.0000 0.2149" rpy="0.000000 0.000000 0.000000" />
+    <origin xyz="-0.1000 0.0000 0.1449" rpy="0.000000 0.000000 0.000000" />
   </joint>
   <link name="lidar_mast">
     <visual>
       <geometry>
-        <cylinder radius="0.02" length="0.12" />
+        <cylinder radius="0.02" length="0.05" />
       </geometry>
       <material name="mast">
         <color rgba="0.08 0.08 0.08 1" />
       </material>
     </visual>
   </link>
+  <link name="camera_body">
+    <visual>
+      <geometry>
+        <box size="0.031 0.1 0.04" />
+      </geometry>
+      <material name="camera_body">
+        <color rgba="0.15 0.15 0.17 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="camera_body_joint" type="fixed">
+    <parent link="camera_link" />
+    <child link="camera_body" />
+    <origin xyz="-0.0206 0.0000 -0.0096" rpy="0 0 0" />
+  </joint>
   <joint name="lidar_mast_joint" type="fixed">
     <parent link="base_link" />
     <child link="lidar_mast" />
-    <origin xyz="-0.1000 0.0000 0.1549" rpy="0 0 0" />
+    <origin xyz="-0.1000 0.0000 0.1199" rpy="0 0 0" />
   </joint>
 </robot>

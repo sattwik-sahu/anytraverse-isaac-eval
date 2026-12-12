@@ -6,7 +6,7 @@ the simulation rates and what goes into the bag.
 ## `robots`
 
 ```yaml
-robots: [jackal, husky, warthog, scout_mini, spot, go2]
+robots: [husky, warthog, scout_v2, spot, go2]
 ```
 
 | Key | Type | Meaning |

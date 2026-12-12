@@ -82,8 +82,12 @@ if LEGGED:
     src = get_assets_root_path() + spec["usd"]               # URL: referenced, not copied
     log(f"legged: referencing {src}")
 else:
+    import shutil
+
     from isaacsim.asset.importer.urdf import URDFImporter, URDFImporterConfig  # noqa: E402
 
+    for old in usd_dir.glob(f"{NAME}_base*"):   # the importer writes <name>_base_1/ next to an old import
+        shutil.rmtree(old)
     importer = URDFImporter()
     importer.config = URDFImporterConfig(
         urdf_path=str(base_urdf),
@@ -201,6 +205,22 @@ cam.CreateClippingRangeAttr(Gf.Vec2f(0.05, 150.0))
 UsdGeom.Xformable(cam).AddOrientOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Quatd(0.0, 1.0, 0.0, 0.0))
 log(f"camera at {tuple(round(v, 3) for v in cam_xyz)}, pitch {cam_cfg['pitch_deg']} deg, {w_px}x{h_px}, "
     f"HFOV {cam_cfg['hfov_deg']} deg (fx {w_px / 2 / math.tan(hfov / 2):.1f} px)")
+
+# visible camera body: Isaac's OAK-D Pro W model (render only, its own cameras/IMU switched off). The asset's lenses
+# face its -y (x across, z up), RGB lens at (0.0446, -0.0069, -0.0069), front face at y = -0.0101. Rotating 90 deg
+# about z turns -y into camera_link's +x; the translation puts the RGB lens 5 mm behind camera_link, so the body
+# never enters the image (near clip 5 cm).
+from isaacsim.storage.native import get_assets_root_path as _assets_root  # noqa: E402
+
+OAK_USD = _assets_root() + "/Isaac/Sensors/Luxonis/OAK-D_Pro_W_PoE/oak_d_pro_w_poe.usd"
+CAM_BODY_XYZ = (-0.0151, -0.04464, 0.0069)
+CAM_BOX_SIZE, CAM_BOX_XYZ = (0.031, 0.100, 0.040), (-0.0206, 0.0, -0.0096)   # same body as a box, for the URDF
+holder = xform(f"{S}/camera_link/camera_body", CAM_BODY_XYZ, Gf.Rotation(Gf.Vec3d(0, 0, 1), 90.0))
+oak = st.DefinePrim(f"{S}/camera_link/camera_body/oak_d_pro_w", "Xform")
+oak.GetReferences().AddReference(OAK_USD)
+for child in ("Camera_pseudo_depth", "Camera_rgb_imx378", "Camera_left_ov9282", "Camera_right_ov9282",
+              "Imu_Sensor", "TemplateRenderProducts"):
+    st.OverridePrim(f"{oak.GetPath()}/OAK_D_Pro_W_PoE/{child}").SetActive(False)
 
 from isaacsim.sensors.experimental.rtx import Lidar  # noqa: E402
 
@@ -377,6 +397,14 @@ mast_link = ET.SubElement(r, "link", name="lidar_mast")    # visual only, for Fo
 vis = ET.SubElement(mast_link, "visual")
 ET.SubElement(ET.SubElement(vis, "geometry"), "cylinder", radius=f"{MAST_R}", length=f"{lid_cfg['mast_m']}")
 ET.SubElement(ET.SubElement(vis, "material", name="mast"), "color", rgba="0.08 0.08 0.08 1")
+cb_link = ET.SubElement(r, "link", name="camera_body")    # visual only, for Foxglove
+vis = ET.SubElement(cb_link, "visual")
+ET.SubElement(ET.SubElement(vis, "geometry"), "box", size=" ".join(f"{v}" for v in CAM_BOX_SIZE))
+ET.SubElement(ET.SubElement(vis, "material", name="camera_body"), "color", rgba="0.15 0.15 0.17 1")
+cj = ET.SubElement(r, "joint", name="camera_body_joint", type="fixed")
+ET.SubElement(cj, "parent", link="camera_link")
+ET.SubElement(cj, "child", link="camera_body")
+ET.SubElement(cj, "origin", xyz=" ".join(f"{v:.4f}" for v in CAM_BOX_XYZ), rpy="0 0 0")
 mj = ET.SubElement(r, "joint", name="lidar_mast_joint", type="fixed")
 ET.SubElement(mj, "parent", link=BASE)
 ET.SubElement(mj, "child", link="lidar_mast")

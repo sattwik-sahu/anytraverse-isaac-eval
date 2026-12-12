@@ -1,10 +1,10 @@
 # Quick start
 
-Your first experiment: Jackal in w5 (rocky scrubland). Assumes [Setup](setup.md) is done.
+Your first experiment: Scout 2.0 in w5 (rocky scrubland). Assumes [Setup](setup.md) is done.
 
 ```bash
 git lfs pull --include "assets/worlds/w5_scrubland_windy/**"    # 0.5 GB
-pixi run eval -- --robot jackal --world w5_scrubland_windy        # skips the grid
+pixi run eval -- --robot scout_v2 --world w5_scrubland_windy        # skips the grid
 ```
 
 1. **Wait for bring-up** (1–3 min). The terminal logs each step: Zenoh router → Isaac Sim (headless) → containers →
@@ -18,13 +18,13 @@ pixi run eval -- --robot jackal --world w5_scrubland_windy        # skips the gr
    See [Answer operator calls](../tutorials/hoc.md).
 5. **Wait for both laps**, or press ++ctrl+c++ to abort. Everything is shut down cleanly either way.
 
-![Follow camera, Jackal in w5](../assets/gifs/jackal_w5_follow_cam.gif){ width="640" }
+![Follow camera, Scout 2.0 in w5](../assets/gifs/scout_v2_w5_follow_cam.gif){ width="640" }
 
 You now have:
 
 ```text
-data/bags/<you>__w5_scrubland_windy__jackal__<time>/   # the rosbag (stays on your machine)
-data/runs/<you>__w5_scrubland_windy__jackal__<time>.json   # the record (commit this)
+data/bags/<you>__w5_scrubland_windy__scout_v2__<time>/   # the rosbag (stays on your machine)
+data/runs/<you>__w5_scrubland_windy__scout_v2__<time>.json   # the record (commit this)
 ```
 
 !!! success "Next"

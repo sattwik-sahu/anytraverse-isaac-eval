@@ -1,0 +1,199 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+def Scope "Instances"
+{
+    def Xform "Mesh004" (
+        prepend references = @./geometries.usd@</Geometries/Mesh004>
+    )
+    {
+        over "Mesh004" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh004/VisualMaterials/Mesh004>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh004" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh004>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh" (
+        prepend references = @./geometries.usd@</Geometries/Mesh>
+    )
+    {
+        over "Mesh" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh/VisualMaterials/Mesh>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh001" (
+        prepend references = @./geometries.usd@</Geometries/Mesh001>
+    )
+    {
+        over "Mesh001" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh001/VisualMaterials/Mesh001>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh001" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh001>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh003" (
+        prepend references = @./geometries.usd@</Geometries/Mesh003>
+    )
+    {
+        over "Mesh003" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh003/VisualMaterials/Mesh003>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh003" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh003>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh002" (
+        prepend references = @./geometries.usd@</Geometries/Mesh002>
+    )
+    {
+        over "Mesh002" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh002/VisualMaterials/Mesh002>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh002" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh002>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh_1>
+    )
+    {
+        over "Mesh_1" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh_1/VisualMaterials/Mesh_1>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh_1" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh004>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh002_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh002_1>
+    )
+    {
+        over "Mesh002_1" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh002_1/VisualMaterials/Mesh002_1>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh002_1" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh003>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh001_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh001_1>
+    )
+    {
+        over "Mesh001_1" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh001_1/VisualMaterials/Mesh001_1>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh001_1" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh001_1>
+            )
+            {
+            }
+        }
+    }
+}
+
