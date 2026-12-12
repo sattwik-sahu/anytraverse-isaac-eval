@@ -2,6 +2,11 @@
 
 ## Robots
 
+![All five robots in w3 (foothills, morning)](../assets/hero.jpg)
+
+*Rendered by `tools/render_hero.py`: physics settles the robots on the terrain and the dogs stand on their own
+locomotion policies.*
+
 Every robot has the same sensors: an onboard camera (OAK-D Pro W optics, 640×480, 95° HFOV, tilted 10° down) at
 the front top, shown with the OAK-D Pro W body from Isaac's assets, and an Ouster OS1-32 lidar on a short mast
 (5 cm on the dogs, 8–15 cm on the wheeled robots).
