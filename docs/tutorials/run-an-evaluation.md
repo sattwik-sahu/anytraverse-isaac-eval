@@ -6,35 +6,31 @@ pixi run eval
 
 ## 1. The grid
 
-Rows are robots, columns are worlds. **Green ■** = a cell you already completed, **□** = not yet. The count in
-the header is yours only: every evaluator has their own grid.
+Robots × worlds. **Green ■** = you completed it, **□** = not yet. Each evaluator has their own grid.
 
 ![Experiment grid](../assets/tui/grid.svg)
 
-Click a cell. A confirm line appears below the grid. Press ++y++ to start, ++n++ / ++esc++ to cancel, ++q++ to quit.
+Click a cell, then ++y++ to start, ++n++ / ++esc++ to cancel, ++q++ to quit.
 
 ![A cell selected](../assets/tui/grid-confirm.svg)
 
 !!! tip "Re-running a completed cell"
-    Allowed: the confirm line says *again*, and the new run gets its own bag and record. The grid only shows
-    whether at least one run of that cell completed.
+    Allowed: the new run gets its own bag and record.
 
 ## 2. Bring-up (automatic)
 
-The terminal logs each step. You don't have to do anything:
+??? info "What starts, in order"
 
-| Step | What happens |
-|---|---|
-| Zenoh router | `rmw_zenohd` on port 7447, unless one is already running |
-| Isaac Sim | headless, `isaac/eval_app.py`; the onboard camera, follow camera and lidar publish on `/<robot>/…` |
-| Containers | AnyTraverse, Nav2, Foxglove bridge (`docker/compose.sim.yaml`), with this robot's configs and this world's init prompt |
-| World + robot | the world is loaded, the robot spawned at the start pose and the sim played |
-| Helpers | robot_state_publisher, `map → odom` transform, JPEG/PNG compression for images and maps |
-| Ready checks | waits for TF, the Nav2 action server and the first `/trav_map` |
+    | Step | What happens |
+    |---|---|
+    | Zenoh router | `rmw_zenohd` on port 7447, unless one is already running |
+    | Isaac Sim | headless `isaac/eval_app.py`; cameras and lidar on `/<robot>/…` |
+    | Containers | AnyTraverse, Nav2, Foxglove bridge, with this robot's configs and this world's prompt |
+    | World + robot | world loaded, robot spawned at the start, sim playing |
+    | Helpers | robot_state_publisher, `map → odom`, image/map compression |
+    | Ready checks | TF, the Nav2 action server, the first `/trav_map` |
 
-!!! note "The first experiment is slower"
-    AnyTraverse downloads its model weights into the `anytraverse-hf-cache` volume the first time. The wait
-    for `/trav_map` can take several minutes.
+The very first experiment waits several minutes for AnyTraverse's model download.
 
 ## 3. Foxglove
 
@@ -47,15 +43,11 @@ The terminal prints three things, then waits for ++enter++:
    3. Once only: install the HOC panel extension (drag & drop / double-click):  /…/foxglove/anytraverse-hoc-panel.foxe
 ```
 
-The layout is made for each robot. It shows:
+The per-robot layout shows the cameras (with the traversability overlay), a 3D view (robot, lidar, costmaps,
+plan) and a side bar (HOC panel, AnyTraverse state, maps, velocity plots).
 
-- **center**: the follow camera, and the onboard camera with the traversability overlay;
-- **3D**: the robot model, lidar, local/global costmaps and the Nav2 plan;
-- **side**: the HOC panel, AnyTraverse's state, the traversability/uncertainty maps and the velocity plots.
-
-!!! warning "Web app and local extensions"
-    The Foxglove web app may refuse local `.foxe` extensions without an organisation seat. The **desktop app**
-    always accepts them (double-click the file, or drag it onto the window).
+!!! warning "Use the desktop app"
+    The web app may refuse local `.foxe` extensions without a paid seat; the desktop app always accepts them.
 
 ## 4. Laps
 
@@ -73,14 +65,11 @@ Press ++enter++: recording starts. Then, for each lap (`protocol.laps`, default 
 | `flipped` | roll or pitch above `flip_angle_deg` (60°) |
 | `aborted` | you pressed ++ctrl+c++ |
 
-4. the robot is teleported back to the start, its velocities zeroed (legged robots stand back up), and both
-   costmaps cleared. Nothing is restarted, so **AnyTraverse keeps its history**.
-
-![Follow camera](../assets/gifs/scout_v2_w5_follow_cam.gif){ width="640" }
+4. the robot is teleported to the start and both costmaps are cleared. Nothing restarts, so **AnyTraverse keeps
+   its history**.
 
 !!! info "Times are sim time"
-    Timeouts use the simulation clock, so a slower machine gets the same budget. Legged robots run physics at
-    their policy's rate (Spot 500 Hz, Go2 200 Hz) and therefore run slower than real time.
+    A slower machine gets the same budget. The dogs (physics at 500 / 200 Hz) run slower than real time.
 
 ## 5. The end
 
@@ -89,7 +78,7 @@ recording -> data/bags/<you>__<world>__<robot>__<time>
 metadata -> data/runs/<you>__<world>__<robot>__<time>.json; bag -> data/bags/<…>
 ```
 
-Everything is torn down and you're back at the grid with the cell now green (if all laps ran). ++ctrl+c++
-at any point also tears everything down and writes the record with status `aborted`.
+Then everything shuts down and the cell turns green (if all laps ran). ++ctrl+c++ also shuts down cleanly and
+saves the record as `aborted`.
 
 Next: [Send your results](send-results.md).

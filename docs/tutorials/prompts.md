@@ -1,8 +1,7 @@
 # Change the prompts
 
-AnyTraverse starts every experiment from an **init prompt**: the preferences it uses before any human answer.
-Each world has its own, picked from what the world contains (its surfaces and obstacles), in
-`params/experiment.yaml`:
+The **init prompt** is AnyTraverse's starting preferences. Each world has one in `params/experiment.yaml`,
+based on its surfaces and obstacles:
 
 ```yaml title="params/experiment.yaml"
 worlds:
@@ -19,13 +18,13 @@ init_prompt: "trail: 1; grass: 1; dirt: 1; tree: -1; rock: -1; water: -1"
 
 `"<what>: <weight>; <what>: <weight>; …"`
 
-- `<what>`: a short noun phrase the vision-language model understands (`dry grass`, `forest floor`, `snow`).
-- `<weight>`: from `-1` (never drive on it) to `1` (drive on it). `0` is neutral.
-- Pairs are separated by `;`. The whole prompt is one quoted YAML string.
+- `<what>`: a short noun phrase (`dry grass`, `forest floor`, `snow`).
+- `<weight>`: `-1` (never drive on) to `1` (drive on); `0` neutral.
+- One quoted YAML string, pairs separated by `;`.
 
 ## Change one world
 
-Edit its `init_prompt` and save. The next run of that world uses it; nothing else to rebuild.
+Edit its `init_prompt`; the next run uses it. Nothing to rebuild.
 
 ```yaml
   w6_snow_conifer:
@@ -35,16 +34,13 @@ Edit its `init_prompt` and save. The next run of that world uses it; nothing els
 
 ## Use the same prompt everywhere
 
-Delete the `init_prompt:` lines under `worlds:`. Every world then falls back to the global `init_prompt`.
+Delete the `init_prompt:` lines under `worlds:`; all worlds then use the global one.
 
 !!! warning "Change prompts before the study, not during it"
-    Each run record stores the prompt it used (`init_prompt` in `data/runs/*.json`), but runs with different
-    prompts aren't comparable. Decide on the prompts, commit them, and then let the evaluators run.
+    Runs with different prompts aren't comparable (each record stores its prompt). Fix them, commit, then hand out.
 
 !!! info "What the worlds contain"
-    `assets/worlds/<world>/nav/metadata.json` → `counts.surface_fraction` lists each world's ground materials
-    and their share, and `counts` the obstacle types (trees, boulders, logs, shrubs, …). A prompt that names the
-    main surfaces leads to fewer early HOCs.
+    From `assets/worlds/<world>/nav/metadata.json` (`counts`). Naming the main surfaces means fewer early HOCs.
 
 | World | Main surfaces | Obstacles |
 |---|---|---|

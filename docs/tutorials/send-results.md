@@ -1,7 +1,5 @@
 # Send your results
 
-Two kinds of output, handled differently:
-
 | | Where | What to do |
 |---|---|---|
 | Run records | `data/runs/*.json`, `data/index.json` | **commit and push** (small text files) |
@@ -28,5 +26,4 @@ No write access? Fork the repo on GitHub, push the branch to your fork, and open
 du -sh data/bags/*        # what you have
 ```
 
-Copy each `data/bags/<run>/` folder in full (`metadata.yaml` and the `.mcap` files). The folder name matches the
-record in `data/runs/<run>.json`.
+Copy each `data/bags/<run>/` folder whole; its name matches `data/runs/<run>.json`.
