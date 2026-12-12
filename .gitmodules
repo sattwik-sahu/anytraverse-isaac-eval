@@ -4,4 +4,4 @@
 [submodule "external/anytraverse-ros-containerized"]
 	path = external/anytraverse-ros-containerized
 	url = https://github.com/sattwik-sahu/anytraverse-ros-containerized.git
-	branch = robots/tamu-warthog
+	branch = sim/isaac-eval
