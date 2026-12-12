@@ -1,4 +1,3 @@
-# Worlds are ~0.5-1.1 GB each: skip them on clone/pull.
-# Fetch only what you evaluate: `pixi run fetch-worlds w1 w3` (or `all`).
 [lfs]
-	fetchexclude = assets/worlds/**
+	# worlds are big: fetch only the ones you run (pixi run eval tells you how). nav/ data is always fetched.
+	fetchexclude = assets/worlds/**/*.usdz
