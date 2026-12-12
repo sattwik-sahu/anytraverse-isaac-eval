@@ -1,5 +1,7 @@
 # AnyTraverse × Isaac Sim evaluation
 
+![Husky, Go2, Warthog, Spot and Scout 2.0 in the w3 foothills](assets/hero.jpg)
+
 Run [AnyTraverse](https://github.com/sattwik-sahu/anytraverse_ros) in six offroad Isaac Sim 6.2 worlds with five robots,
 and record what it does.
 
@@ -14,8 +16,6 @@ HOC count in lap 2 shows what history saves.
 ```bash
 pixi run eval   # the only command you need
 ```
-
-![The five robots](assets/robots/robots_grid.jpg)
 
 | | | |
 |---|---|---|
