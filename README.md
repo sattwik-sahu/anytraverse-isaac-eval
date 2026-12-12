@@ -3,8 +3,16 @@
 Shareable pipeline to evaluate [AnyTraverse](https://github.com/sattwik-sahu/anytraverse_ros) (traversability +
 human operator calls + scene history) in six offroad Isaac Sim 6.2 worlds with six robots.
 
+![The six robots](docs/assets/robots/robots_grid.jpg)
+
 ```bash
-pixi run eval      # the only command an evaluator runs
+git clone --recurse-submodules https://github.com/sattwik-sahu/anytraverse-isaac-eval.git
+cd anytraverse-isaac-eval
+git lfs pull --include "assets/worlds/w5_scrubland_windy/**"   # worlds are fetched one by one
+pixi run eval                                                   # the only command an evaluator runs
 ```
 
-Design: [`docs/PRD.md`](docs/PRD.md). Setup and usage guides: the project wiki (sources in `docs/wiki/`).
+**Documentation:** <https://sattwik-sahu.github.io/anytraverse-isaac-eval/>: setup, quick start, tutorials, every
+parameter, troubleshooting. Sources are in `docs/`; preview them locally with `pixi run -e docs docs`.
+
+Design decisions: [`docs/PRD.md`](docs/PRD.md).

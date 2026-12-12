@@ -39,7 +39,7 @@ A living PRD goes in the repo at `docs/PRD.md`. It holds the decisions below and
 ## Repo layout (new repo, `git init` + `git lfs install`)
 ```
 CLAUDE.md                      # karpathy skills (curl'd verbatim) + project rules appended
-README.md  docs/PRD.md  docs/wiki/*.md   # wiki source → pushed to <repo>.wiki.git by `pixi run wiki-push`
+README.md  docs/ + zensical.toml   # docs site (Zensical) → GitHub Pages by .github/workflows/docs.yml
 .gitattributes .lfsconfig .gitignore .env (gitignored: EVALUATOR_NAME)
 pixi.toml                      # host env: ros-jazzy-ros-base, rmw-zenoh-cpp, simulation-interfaces, nav2-msgs,
                                #   anytraverse_msgs (built), textual (TUI), colcon; tasks: build, eval, fetch-worlds, build-robots…
@@ -135,7 +135,7 @@ data/runs/*.json  data/index.json  data/bags/ (gitignored)
 3. **ROS stack** (`feat/ros-stack`, submodule branch): compose overrides, per-robot configs and tuning, robot_state_publisher, semantic-layer fixes + tests (fork branch).
 4. **Orchestrator + TUI + data** (`feat/orchestrator`): runner state machine, recorder, metadata/index, `.env` name flow. Unit tests for naming, metadata and grid status.
 5. **Foxglove** (`feat/foxglove`): HOC panel extension and per-robot layouts.
-6. **Docs + tuning** (`feat/docs`): wiki (setup, fetching worlds, running, adding a robot/world, troubleshooting, data format), per-robot drive and tuning passes.
+6. **Docs + tuning** (`feat/docs`): docs site (setup, fetching worlds, running, adding a robot/world, troubleshooting, data format), per-robot drive and tuning passes.
 
 ## Risks to flag as hit
 - **VRAM**: 20 GB A4500 shared by Isaac (2 cams + lidar) and AnyTraverse models.
@@ -193,3 +193,14 @@ data/runs/*.json  data/index.json  data/bags/ (gitignored)
    Real robots: check that `camera_optical_frame` is set in `config/warthog` / `config/hound`.
 Not changed but worth knowing: in `config/warthog` the global costmap `tile_map_decay_time` is 3.0 s (its comment
 says "whole run"), and local vs. global `pointcloud_topic` differ (`/warthog/ouster/points` vs `/warthog/lidar/points`).
+
+## Changes 2026-12-12 (maintainer requests)
+| Topic | Decision |
+|---|---|
+| Repo | Public GitHub repo `sattwik-sahu/anytraverse-isaac-eval`; containers branch `sim/isaac-eval` pushed; semantic layer from the fork `sattwik-sahu/semantic_segmentation_layer@fix/sim-eval` |
+| LFS fetch | `.lfsconfig` excludes only `assets/worlds/**/*.usdz` (nav data and policies always come with the clone) |
+| Init prompts | One per world in `params/experiment.yaml` (from each world's surfaces/obstacles); global `init_prompt` is the fallback |
+| Bag | `bag.profile: lite` (default; drops lidar points + global costmap) or `full` (`bag.full_topics` added); per session `pixi run eval -- --bag full`; profile stored in the run record |
+| Go2 policy | Blind (48-dim, same IO as the bundled policy) offroad policy trained with Isaac Lab 3.0 (container `nvcr.io/nvidia/isaac-lab:3.0.0`, PhysX) on waves / slopes ≤ 22° / 1–6 cm rough ground, stock randomizations; `training/go2_rough/`; weights in `assets/policies/go2_offroad/` (LFS); `policy: go2_offroad` |
+| Robots | Visible lidar mast (USD + URDF, render only). Materials verified for all six (`tools/render_robot_preview.py`); the Jackal is black by design |
+| Docs | Zensical site from `docs/` (wiki pages moved there), deployed to GitHub Pages on pushes to `main` touching `docs/**` |

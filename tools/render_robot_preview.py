@@ -1,7 +1,7 @@
 """Render a preview image of each built robot (materials check + docs pictures).
 
     pixi run tools/run_isaac.sh tools/render_robot_preview.py [robot ...]   # default: all
-Writes docs/assets/robots/<robot>.png (lit grey ground, 3/4 front view).
+Writes docs/assets/robots/<robot>.jpg (lit grey ground, 3/4 front view, 600 px wide).
 """
 
 from __future__ import annotations
@@ -57,8 +57,10 @@ for name in robots:
         app.update()
     rep.orchestrator.step()
     img = np.asarray(ann.get_data())[..., :3]
-    Image.fromarray(img).save(OUT / f"{name}.png")
-    print(f"[preview] {name} -> {OUT / f'{name}.png'}", flush=True)
+    im = Image.fromarray(img)
+    im.thumbnail((600, 600))
+    im.save(OUT / f"{name}.jpg", quality=85)
+    print(f"[preview] {name} -> {OUT / f'{name}.jpg'}", flush=True)
     ann.detach()
     rp.destroy()
 app.close()

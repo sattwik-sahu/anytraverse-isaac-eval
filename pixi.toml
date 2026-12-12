@@ -62,5 +62,16 @@ ros-jazzy-clearpath-platform-description = "*"
 ros-jazzy-urdfdom-py = "*"
 ros-jazzy-clearpath-control = "*"
 
+[feature.docs.dependencies]
+python = "3.12.*"
+
+[feature.docs.pypi-dependencies]
+zensical = "*"
+
+[feature.docs.tasks]
+docs = { cmd = "zensical serve", description = "Docs site at http://localhost:8000 (live reload)" }
+docs-build = { cmd = "zensical build --clean", description = "Build the docs into site/" }
+
 [environments]
 robots = { features = ["robots"], solve-group = "default" }
+docs = { features = ["docs"], no-default-feature = true }
