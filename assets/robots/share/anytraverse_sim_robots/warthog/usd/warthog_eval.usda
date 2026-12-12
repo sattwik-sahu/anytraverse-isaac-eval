@@ -16,12 +16,13 @@ def Xform "warthog" (
                 double max_speed = 4
                 string name = "warthog"
                 string namespace = "warthog"
+                string policy = ""
                 double track = 1.13642
                 double wheel_radius = 0.30464936792850494
             }
         }
     }
-    prepend references = @warthog_base/warthog_base.usda@
+    prepend references = @warthog_base_1/warthog_base.usda@
     variants = {
         string Physics = "physx"
     }
@@ -73,6 +74,16 @@ def Xform "warthog" (
                     double3 xformOp:translate = (0, 0, 0.0362199991941452)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
                 }
+            }
+
+            def Cylinder "lidar_mast"
+            {
+                uniform token axis = "Z"
+                double height = 0.2
+                color3f[] primvars:displayColor = [(0.08, 0.08, 0.08)]
+                double radius = 0.02
+                double3 xformOp:translate = (0, 0, 0.6370846033096313)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
             }
         }
     }

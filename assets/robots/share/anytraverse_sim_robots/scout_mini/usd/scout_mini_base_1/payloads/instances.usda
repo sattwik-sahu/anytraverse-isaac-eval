@@ -1,0 +1,2211 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+def Scope "Instances"
+{
+    def Xform "Mesh" (
+        prepend references = @./geometries.usd@</Geometries/Mesh>
+    )
+    {
+        over "Mesh" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh/VisualMaterials/Mesh>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh>
+    )
+    {
+        over "Mesh" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh006" (
+        prepend references = @./geometries.usd@</Geometries/Mesh006>
+    )
+    {
+        over "Mesh006" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh006/VisualMaterials/Mesh006>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh006" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh006_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh006>
+    )
+    {
+        over "Mesh006" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh007" (
+        prepend references = @./geometries.usd@</Geometries/Mesh007>
+    )
+    {
+        over "Mesh007" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh007/VisualMaterials/Mesh007>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh007" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh007_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh007>
+    )
+    {
+        over "Mesh007" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh013" (
+        prepend references = @./geometries.usd@</Geometries/Mesh013>
+    )
+    {
+        over "Mesh013" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh013/VisualMaterials/Mesh013>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh013" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh013_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh013>
+    )
+    {
+        over "Mesh013" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh015" (
+        prepend references = @./geometries.usd@</Geometries/Mesh015>
+    )
+    {
+        over "Mesh015" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh015/VisualMaterials/Mesh015>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh015" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh015_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh015>
+    )
+    {
+        over "Mesh015" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh012" (
+        prepend references = @./geometries.usd@</Geometries/Mesh012>
+    )
+    {
+        over "Mesh012" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh012/VisualMaterials/Mesh012>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh012" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh012_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh012>
+    )
+    {
+        over "Mesh012" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh010" (
+        prepend references = @./geometries.usd@</Geometries/Mesh010>
+    )
+    {
+        over "Mesh010" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh010/VisualMaterials/Mesh010>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh010" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh010_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh010>
+    )
+    {
+        over "Mesh010" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh014" (
+        prepend references = @./geometries.usd@</Geometries/Mesh014>
+    )
+    {
+        over "Mesh014" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh014/VisualMaterials/Mesh014>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh014" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh014>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh014_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh014>
+    )
+    {
+        over "Mesh014" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh009" (
+        prepend references = @./geometries.usd@</Geometries/Mesh009>
+    )
+    {
+        over "Mesh009" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh009/VisualMaterials/Mesh009>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh009" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh009_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh009>
+    )
+    {
+        over "Mesh009" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh011" (
+        prepend references = @./geometries.usd@</Geometries/Mesh011>
+    )
+    {
+        over "Mesh011" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh011/VisualMaterials/Mesh011>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh011" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh011_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh011>
+    )
+    {
+        over "Mesh011" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh019" (
+        prepend references = @./geometries.usd@</Geometries/Mesh019>
+    )
+    {
+        over "Mesh019" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh019/VisualMaterials/Mesh019>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh019" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh019_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh019>
+    )
+    {
+        over "Mesh019" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh021" (
+        prepend references = @./geometries.usd@</Geometries/Mesh021>
+    )
+    {
+        over "Mesh021" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh021/VisualMaterials/Mesh021>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh021" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh021_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh021>
+    )
+    {
+        over "Mesh021" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh023" (
+        prepend references = @./geometries.usd@</Geometries/Mesh023>
+    )
+    {
+        over "Mesh023" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh023/VisualMaterials/Mesh023>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh023" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh023_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh023>
+    )
+    {
+        over "Mesh023" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh022" (
+        prepend references = @./geometries.usd@</Geometries/Mesh022>
+    )
+    {
+        over "Mesh022" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh022/VisualMaterials/Mesh022>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh022" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh022_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh022>
+    )
+    {
+        over "Mesh022" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh024" (
+        prepend references = @./geometries.usd@</Geometries/Mesh024>
+    )
+    {
+        over "Mesh024" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh024/VisualMaterials/Mesh024>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh024" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh024_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh024>
+    )
+    {
+        over "Mesh024" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh008" (
+        prepend references = @./geometries.usd@</Geometries/Mesh008>
+    )
+    {
+        over "Mesh008" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh008/VisualMaterials/Mesh008>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh008" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh008_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh008>
+    )
+    {
+        over "Mesh008" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh026" (
+        prepend references = @./geometries.usd@</Geometries/Mesh026>
+    )
+    {
+        over "Mesh026" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh026/VisualMaterials/Mesh026>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh026" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh026_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh026>
+    )
+    {
+        over "Mesh026" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh027" (
+        prepend references = @./geometries.usd@</Geometries/Mesh027>
+    )
+    {
+        over "Mesh027" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh027/VisualMaterials/Mesh027>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh027" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh027_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh027>
+    )
+    {
+        over "Mesh027" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh016" (
+        prepend references = @./geometries.usd@</Geometries/Mesh016>
+    )
+    {
+        over "Mesh016" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh016/VisualMaterials/Mesh016>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh016" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh016_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh016>
+    )
+    {
+        over "Mesh016" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh020" (
+        prepend references = @./geometries.usd@</Geometries/Mesh020>
+    )
+    {
+        over "Mesh020" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh020/VisualMaterials/Mesh020>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh020" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh020_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh020>
+    )
+    {
+        over "Mesh020" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh025" (
+        prepend references = @./geometries.usd@</Geometries/Mesh025>
+    )
+    {
+        over "Mesh025" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh025/VisualMaterials/Mesh025>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh025" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh025_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh025>
+    )
+    {
+        over "Mesh025" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh028" (
+        prepend references = @./geometries.usd@</Geometries/Mesh028>
+    )
+    {
+        over "Mesh028" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh028/VisualMaterials/Mesh028>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh028" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh028_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh028>
+    )
+    {
+        over "Mesh028" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh031" (
+        prepend references = @./geometries.usd@</Geometries/Mesh031>
+    )
+    {
+        over "Mesh031" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh031/VisualMaterials/Mesh031>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh031" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh031_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh031>
+    )
+    {
+        over "Mesh031" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh032" (
+        prepend references = @./geometries.usd@</Geometries/Mesh032>
+    )
+    {
+        over "Mesh032" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh032/VisualMaterials/Mesh032>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh032" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh032>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh032_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh032>
+    )
+    {
+        over "Mesh032" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh030" (
+        prepend references = @./geometries.usd@</Geometries/Mesh030>
+    )
+    {
+        over "Mesh030" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh030/VisualMaterials/Mesh030>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh030" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh030_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh030>
+    )
+    {
+        over "Mesh030" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh017" (
+        prepend references = @./geometries.usd@</Geometries/Mesh017>
+    )
+    {
+        over "Mesh017" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh017/VisualMaterials/Mesh017>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh017" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh017>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh017_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh017>
+    )
+    {
+        over "Mesh017" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh036" (
+        prepend references = @./geometries.usd@</Geometries/Mesh036>
+    )
+    {
+        over "Mesh036" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh036/VisualMaterials/Mesh036>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh036" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh036>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh036_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh036>
+    )
+    {
+        over "Mesh036" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh042" (
+        prepend references = @./geometries.usd@</Geometries/Mesh042>
+    )
+    {
+        over "Mesh042" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh042/VisualMaterials/Mesh042>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh042" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh042_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh042>
+    )
+    {
+        over "Mesh042" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh029" (
+        prepend references = @./geometries.usd@</Geometries/Mesh029>
+    )
+    {
+        over "Mesh029" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh029/VisualMaterials/Mesh029>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh029" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh036>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh029_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh029>
+    )
+    {
+        over "Mesh029" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh002" (
+        prepend references = @./geometries.usd@</Geometries/Mesh002>
+    )
+    {
+        over "Mesh002" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh002/VisualMaterials/Mesh002>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh002" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh002_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh002>
+    )
+    {
+        over "Mesh002" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh001" (
+        prepend references = @./geometries.usd@</Geometries/Mesh001>
+    )
+    {
+        over "Mesh001" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh001/VisualMaterials/Mesh001>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh001" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh001_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh001>
+    )
+    {
+        over "Mesh001" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh003" (
+        prepend references = @./geometries.usd@</Geometries/Mesh003>
+    )
+    {
+        over "Mesh003" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh003/VisualMaterials/Mesh003>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh003" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh003_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh003>
+    )
+    {
+        over "Mesh003" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh004" (
+        prepend references = @./geometries.usd@</Geometries/Mesh004>
+    )
+    {
+        over "Mesh004" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh004/VisualMaterials/Mesh004>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh004" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh004_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh004>
+    )
+    {
+        over "Mesh004" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh005" (
+        prepend references = @./geometries.usd@</Geometries/Mesh005>
+    )
+    {
+        over "Mesh005" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh005/VisualMaterials/Mesh005>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh005" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh005_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh005>
+    )
+    {
+        over "Mesh005" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh039" (
+        prepend references = @./geometries.usd@</Geometries/Mesh039>
+    )
+    {
+        over "Mesh039" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh039/VisualMaterials/Mesh039>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh039" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh039_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh039>
+    )
+    {
+        over "Mesh039" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh037" (
+        prepend references = @./geometries.usd@</Geometries/Mesh037>
+    )
+    {
+        over "Mesh037" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh037/VisualMaterials/Mesh037>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh037" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh037_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh037>
+    )
+    {
+        over "Mesh037" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh041" (
+        prepend references = @./geometries.usd@</Geometries/Mesh041>
+    )
+    {
+        over "Mesh041" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh041/VisualMaterials/Mesh041>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh041" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh041_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh041>
+    )
+    {
+        over "Mesh041" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh035" (
+        prepend references = @./geometries.usd@</Geometries/Mesh035>
+    )
+    {
+        over "Mesh035" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh035/VisualMaterials/Mesh035>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh035" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh035_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh035>
+    )
+    {
+        over "Mesh035" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh038" (
+        prepend references = @./geometries.usd@</Geometries/Mesh038>
+    )
+    {
+        over "Mesh038" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh038/VisualMaterials/Mesh038>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh038" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh038_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh038>
+    )
+    {
+        over "Mesh038" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh034" (
+        prepend references = @./geometries.usd@</Geometries/Mesh034>
+    )
+    {
+        over "Mesh034" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh034/VisualMaterials/Mesh034>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh034" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh034_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh034>
+    )
+    {
+        over "Mesh034" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh033" (
+        prepend references = @./geometries.usd@</Geometries/Mesh033>
+    )
+    {
+        over "Mesh033" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh033/VisualMaterials/Mesh033>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh033" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh033_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh033>
+    )
+    {
+        over "Mesh033" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh018" (
+        prepend references = @./geometries.usd@</Geometries/Mesh018>
+    )
+    {
+        over "Mesh018" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh018/VisualMaterials/Mesh018>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh018" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh017>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh018_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh018>
+    )
+    {
+        over "Mesh018" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh045" (
+        prepend references = @./geometries.usd@</Geometries/Mesh045>
+    )
+    {
+        over "Mesh045" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh045/VisualMaterials/Mesh045>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh045" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh045_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh045>
+    )
+    {
+        over "Mesh045" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh046" (
+        prepend references = @./geometries.usd@</Geometries/Mesh046>
+    )
+    {
+        over "Mesh046" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh046/VisualMaterials/Mesh046>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh046" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh046_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh046>
+    )
+    {
+        over "Mesh046" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh044" (
+        prepend references = @./geometries.usd@</Geometries/Mesh044>
+    )
+    {
+        over "Mesh044" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh044/VisualMaterials/Mesh044>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh044" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh044_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh044>
+    )
+    {
+        over "Mesh044" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh043" (
+        prepend references = @./geometries.usd@</Geometries/Mesh043>
+    )
+    {
+        over "Mesh043" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh043/VisualMaterials/Mesh043>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh043" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh043_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh043>
+    )
+    {
+        over "Mesh043" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh048" (
+        prepend references = @./geometries.usd@</Geometries/Mesh048>
+    )
+    {
+        over "Mesh048" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh048/VisualMaterials/Mesh048>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh048" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh048_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh048>
+    )
+    {
+        over "Mesh048" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh047" (
+        prepend references = @./geometries.usd@</Geometries/Mesh047>
+    )
+    {
+        over "Mesh047" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh047/VisualMaterials/Mesh047>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh047" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh036>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh047_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh047>
+    )
+    {
+        over "Mesh047" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh040" (
+        prepend references = @./geometries.usd@</Geometries/Mesh040>
+    )
+    {
+        over "Mesh040" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh040/VisualMaterials/Mesh040>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh040" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh040_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh040>
+    )
+    {
+        over "Mesh040" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh051" (
+        prepend references = @./geometries.usd@</Geometries/Mesh051>
+    )
+    {
+        over "Mesh051" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh051/VisualMaterials/Mesh051>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh051" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh051_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh051>
+    )
+    {
+        over "Mesh051" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh052" (
+        prepend references = @./geometries.usd@</Geometries/Mesh052>
+    )
+    {
+        over "Mesh052" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh052/VisualMaterials/Mesh052>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh052" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh052_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh052>
+    )
+    {
+        over "Mesh052" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh050" (
+        prepend references = @./geometries.usd@</Geometries/Mesh050>
+    )
+    {
+        over "Mesh050" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh050/VisualMaterials/Mesh050>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh050" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh050_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh050>
+    )
+    {
+        over "Mesh050" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh049" (
+        prepend references = @./geometries.usd@</Geometries/Mesh049>
+    )
+    {
+        over "Mesh049" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh049/VisualMaterials/Mesh049>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh049" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh006>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh049_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh049>
+    )
+    {
+        over "Mesh049" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Mesh053" (
+        prepend references = @./geometries.usd@</Geometries/Mesh053>
+    )
+    {
+        over "Mesh053" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Mesh053/VisualMaterials/Mesh053>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Mesh053" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Mesh007>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Mesh053_1" (
+        prepend references = @./geometries.usd@</Geometries/Mesh053>
+    )
+    {
+        over "Mesh053" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature>
+    )
+    {
+        over "Part__Feature" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature/VisualMaterials/Part__Feature>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature>
+    )
+    {
+        over "Part__Feature" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature001" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature001>
+    )
+    {
+        over "Part__Feature001" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature001/VisualMaterials/Part__Feature001>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature001" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature001_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature001>
+    )
+    {
+        over "Part__Feature001" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature002" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature002>
+    )
+    {
+        over "Part__Feature002" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature002/VisualMaterials/Part__Feature002>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature002" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature002>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature002_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature002>
+    )
+    {
+        over "Part__Feature002" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature003" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature003>
+    )
+    {
+        over "Part__Feature003" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature003/VisualMaterials/Part__Feature003>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature003" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature002>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature003_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature003>
+    )
+    {
+        over "Part__Feature003" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature004" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature004>
+    )
+    {
+        over "Part__Feature004" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature004/VisualMaterials/Part__Feature004>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature004" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature004>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature004_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature004>
+    )
+    {
+        over "Part__Feature004" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature005" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature005>
+    )
+    {
+        over "Part__Feature005" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature005/VisualMaterials/Part__Feature005>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature005" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature002>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature005_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature005>
+    )
+    {
+        over "Part__Feature005" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+
+    def Xform "Part__Feature006" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature006>
+    )
+    {
+        over "Part__Feature006" (
+            apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/Part__Feature006/VisualMaterials/Part__Feature006>
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "Part__Feature006" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/Part__Feature002>
+            )
+            {
+            }
+        }
+    }
+
+    def Xform "Part__Feature006_1" (
+        prepend references = @./geometries.usd@</Geometries/Part__Feature006>
+    )
+    {
+        over "Part__Feature006" (
+            apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            token physics:approximation = "convexHull"
+            uniform token purpose = "guide"
+        }
+    }
+}
+

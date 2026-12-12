@@ -70,6 +70,16 @@ def Xform "go2" (
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
         }
+
+        def Cylinder "lidar_mast"
+        {
+            uniform token axis = "Z"
+            double height = 0.1
+            color3f[] primvars:displayColor = [(0.08, 0.08, 0.08)]
+            double radius = 0.02
+            double3 xformOp:translate = (-0.05, 0, 0.1388339802622795)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
     }
 
     def OmniGraph "ROS2"

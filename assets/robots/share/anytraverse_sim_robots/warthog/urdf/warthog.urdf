@@ -369,4 +369,19 @@
     <child link="lidar_link" />
     <origin xyz="0.0000 0.0000 0.7371" rpy="0.000000 0.000000 0.000000" />
   </joint>
+  <link name="lidar_mast">
+    <visual>
+      <geometry>
+        <cylinder radius="0.02" length="0.2" />
+      </geometry>
+      <material name="mast">
+        <color rgba="0.08 0.08 0.08 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="lidar_mast_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="lidar_mast" />
+    <origin xyz="0.0000 0.0000 0.6371" rpy="0 0 0" />
+  </joint>
 </robot>

@@ -212,6 +212,16 @@ for _ in range(10):
     app.update()
 log(f"lidar {lid_cfg['config']}:{lid_cfg['variant']} at {tuple(round(v, 3) for v in lid_xyz)}")
 
+# visible mast from the body top to the lidar (render only: no collision, below the lidar's vertical FOV)
+MAST_R = 0.02
+mast_xyz = (float(lid_cfg["x_m"]), 0.0, float(top_z) + lid_cfg["mast_m"] / 2)
+mast = UsdGeom.Cylinder.Define(st, f"{S}/lidar_mast")
+mast.CreateRadiusAttr(MAST_R)
+mast.CreateHeightAttr(float(lid_cfg["mast_m"]))
+mast.CreateAxisAttr(UsdGeom.Tokens.z)
+mast.CreateDisplayColorAttr([(0.08, 0.08, 0.08)])
+mast.AddTranslateOp().Set(Gf.Vec3d(*mast_xyz))
+
 # ------------------------------------------------------------------ 5. ROS 2 graph
 G = f"{root.GetPath()}/ROS2"
 ns = NAME
@@ -363,6 +373,14 @@ def add_frame(name: str, parent: str, xyz: tuple[float, float, float], rpy: tupl
 add_frame("camera_link", BASE, cam_xyz, (0.0, pitch, 0.0))
 add_frame("camera_optical_frame", "camera_link", (0.0, 0.0, 0.0), (-math.pi / 2, 0.0, -math.pi / 2))
 add_frame("lidar_link", BASE, lid_xyz, (0.0, 0.0, 0.0))
+mast_link = ET.SubElement(r, "link", name="lidar_mast")    # visual only, for Foxglove
+vis = ET.SubElement(mast_link, "visual")
+ET.SubElement(ET.SubElement(vis, "geometry"), "cylinder", radius=f"{MAST_R}", length=f"{lid_cfg['mast_m']}")
+ET.SubElement(ET.SubElement(vis, "material", name="mast"), "color", rgba="0.08 0.08 0.08 1")
+mj = ET.SubElement(r, "joint", name="lidar_mast_joint", type="fixed")
+ET.SubElement(mj, "parent", link=BASE)
+ET.SubElement(mj, "child", link="lidar_mast")
+ET.SubElement(mj, "origin", xyz=" ".join(f"{v:.4f}" for v in mast_xyz), rpy="0 0 0")
 ET.indent(r)
 final = OUT / "urdf" / f"{NAME}.urdf"
 final.write_text('<?xml version="1.0"?>\n' + ET.tostring(r, encoding="unicode") + "\n")

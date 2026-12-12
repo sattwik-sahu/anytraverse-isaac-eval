@@ -16,12 +16,13 @@ def Xform "jackal" (
                 double max_speed = 2
                 string name = "jackal"
                 string namespace = "jackal"
+                string policy = ""
                 double track = 0.37559
                 double wheel_radius = 0.10000000149011612
             }
         }
     }
-    prepend references = @jackal_base/jackal_base.usda@
+    prepend references = @jackal_base_1/jackal_base.usda@
     variants = {
         string Physics = "physx"
     }
@@ -73,6 +74,16 @@ def Xform "jackal" (
                     double3 xformOp:translate = (0, 0, 0.0362199991941452)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
                 }
+            }
+
+            def Cylinder "lidar_mast"
+            {
+                uniform token axis = "Z"
+                double height = 0.25
+                color3f[] primvars:displayColor = [(0.08, 0.08, 0.08)]
+                double radius = 0.02
+                double3 xformOp:translate = (-0.05, 0, 0.3225000003799796)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
             }
         }
     }
