@@ -4,7 +4,7 @@
 
 ```text
 <run_id> = <user-slug>__<world>__<robot>__<YYYYmmdd-HHMMSS>
-           ada-lovelace__w5_scrubland_windy__jackal__20261212-101500
+           ada-lovelace__w5_scrubland_windy__husky__20261212-101500
 ```
 
 `<user-slug>` is `EVALUATOR_NAME` in lower case, with every other character run replaced by `-`.
@@ -22,9 +22,9 @@
 
 ```json title="data/runs/<run_id>.json (abridged)"
 {
-  "run_id": "ada-lovelace__w5_scrubland_windy__jackal__20261212-101500",
+  "run_id": "ada-lovelace__w5_scrubland_windy__husky__20261212-101500",
   "user": {"name": "Ada Lovelace", "slug": "ada-lovelace"},
-  "robot": "jackal",
+  "robot": "husky",
   "world": "w5_scrubland_windy",
   "start": {"name": "s1", "x": -42.0, "y": -42.0, "z": 1.04, "yaw": 0.785},
   "goal": {"name": "g1", "x": 44.0, "y": 42.0, "z": 0.07, "yaw": 0.0},

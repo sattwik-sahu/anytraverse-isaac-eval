@@ -25,7 +25,7 @@ async def shoot(done: set[tuple[str, str]], click: str | None, name: str) -> Non
 async def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     await shoot(set(), None, "grid")
-    done = {("jackal", "w1_subtropical_wet"), ("husky", "w1_subtropical_wet")}
+    done = {("warthog", "w1_subtropical_wet"), ("husky", "w1_subtropical_wet")}
     await shoot(done, "#c__go2__w5_scrubland_windy", "grid-confirm")
 
 

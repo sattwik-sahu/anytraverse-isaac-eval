@@ -1,0 +1,46 @@
+{
+  "name": "scout_v2",
+  "kind": "wheeled",
+  "base_frame": "base_link",
+  "max_speed": 1.5,
+  "z_low": -0.2353,
+  "footprint": [
+    [
+      0.465,
+      0.35
+    ],
+    [
+      0.465,
+      -0.35
+    ],
+    [
+      -0.465,
+      -0.35
+    ],
+    [
+      -0.465,
+      0.35
+    ]
+  ],
+  "wheel_radius": 0.165,
+  "track": 0.5831,
+  "camera": {
+    "xyz": [
+      0.4149,
+      0.0,
+      0.1512
+    ],
+    "pitch_deg": 10.0,
+    "width": 640,
+    "height": 480,
+    "hfov_deg": 95.0
+  },
+  "lidar": {
+    "xyz": [
+      -0.1,
+      0.0,
+      0.1962
+    ],
+    "config": "OS1:OS1_REV6_32ch10hz1024res"
+  }
+}

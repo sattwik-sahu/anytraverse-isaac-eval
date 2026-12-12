@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<robot name="scout_v2">
+  <link name="base_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/base_link.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0.008" />
+      <geometry>
+        <box size="0.925 0.38 0.21" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0.034999999999999996" />
+      <geometry>
+        <box size="0.15416666666666667 0.627 0.06999999999999999" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="inertial_link">
+    <inertial>
+      <mass value="50" />
+      <origin xyz="0.0 0.0 0.0" />
+      <inertia ixx="0.7854166666666668" ixy="0" ixz="0" iyy="3.7488541666666673" iyz="0" izz="4.1667708333333335" />
+    </inertial>
+  </link>
+  <joint name="inertial_joint" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="base_link" />
+    <child link="inertial_link" />
+  </joint>
+  <link name="front_right_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="front_right_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="front_right_wheel_link" />
+    <origin rpy="3.14 0 0" xyz="0.249 -0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 -1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="front_left_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="front_left_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="front_left_wheel_link" />
+    <origin rpy="0 0 0" xyz="0.249 0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="rear_left_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="rear_left_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_left_wheel_link" />
+    <origin rpy="0 0 0" xyz="-0.249 0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+  <link name="rear_right_wheel_link">
+    <inertial>
+      <mass value="3.2" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.025293025386666664" ixy="0" ixz="0" iyy="0.04334378895999999" iyz="0" izz="0.025293025386666664" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="package://anytraverse_sim_robots/scout_v2/meshes/scout_description/meshes/wheel_type1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="1.570795 0 0" xyz="0 0 0" />
+      <geometry>
+        <cylinder length="0.11653" radius="0.16459" />
+      </geometry>
+      <contact>
+        <ode>
+          <min_depth>0.001</min_depth>
+        </ode>
+      </contact>
+    </collision>
+  </link>
+  <joint name="rear_right_wheel" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_right_wheel_link" />
+    <origin rpy="3.14 0 0" xyz="-0.249 -0.29153 -0.0702" />
+    <axis rpy="0 0 0" xyz="0 -1 0" />
+    <dynamics damping="0.0" friction="20" />
+  </joint>
+</robot>

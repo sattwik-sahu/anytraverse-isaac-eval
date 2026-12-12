@@ -3,7 +3,7 @@
     pixi run -e robots python tools/prepare_description.py <robot> [--src-root DIR]
 
 For a robot in tools/robots/specs.yaml with a `xacro` or `urdf` source this:
-  * expands the xacro (or reads the URDF),
+  * expands the xacro (or reads the URDF; a `urdf.file` ending in .xacro is expanded too),
   * drops simulator-specific blocks (<gazebo>, <ros2_control>, <transmission>),
   * copies every referenced mesh into  assets/robots/share/anytraverse_sim_robots/<robot>/meshes/<pkg>/...
   * rewrites mesh URIs to  package://anytraverse_sim_robots/<robot>/meshes/<pkg>/...
@@ -51,6 +51,21 @@ def expand_xacro(robot: str, src: dict) -> str:
         return subprocess.run(["xacro", f.name], check=True, capture_output=True, text=True).stdout
 
 
+def expand_xacro_file(path: Path, src: dict, src_root: Path) -> str:
+    """Expand a vendor xacro file whose package isn't installed: a temporary ament prefix makes $(find) work."""
+    import os
+
+    with tempfile.TemporaryDirectory() as prefix:
+        share = Path(prefix) / "share"
+        share.mkdir()
+        (share / src["package"]).symlink_to((src_root / src["package_dir"]).resolve())
+        marker = share / "ament_index" / "resource_index" / "packages" / src["package"]
+        marker.parent.mkdir(parents=True)
+        marker.touch()
+        env = dict(os.environ, AMENT_PREFIX_PATH=f"{prefix}:{os.environ.get('AMENT_PREFIX_PATH', '')}")
+        return subprocess.run(["xacro", str(path)], check=True, capture_output=True, text=True, env=env).stdout
+
+
 def package_dir(pkg: str, src: dict, src_root: Path | None) -> Path:
     """Locate a ROS package's share dir: explicit `package_dir` under --src-root, else the ament index."""
     if src.get("package") == pkg and "package_dir" in src:
@@ -77,6 +92,8 @@ def main() -> None:
         if args.src_root is None:
             raise SystemExit("--src-root is required for a `urdf` source")
         text = (args.src_root / src["file"]).read_text()
+        if src["file"].endswith(".xacro"):
+            text = expand_xacro_file(args.src_root / src["file"], src, args.src_root)
     else:
         raise SystemExit(f"{args.robot}: no xacro/urdf source (USD robots skip this step)")
 

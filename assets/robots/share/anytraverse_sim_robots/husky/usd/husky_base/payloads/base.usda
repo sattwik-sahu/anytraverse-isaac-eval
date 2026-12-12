@@ -4,7 +4,7 @@
         string creator = "URDF USD Converter v0.3.2"
     }
     defaultPrim = "husky"
-    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/husky/usd/husky_base/.asset-transformer-fnj62lcw/payloads/base.usd
+    doc = """Generated from Composed Stage of root layer /mnt/toshiba_hdd/code/robot-navigation/anytraverse/isaaclab_experiments/assets/robots/share/anytraverse_sim_robots/husky/usd/husky_base/.asset-transformer-34dyuyk6/payloads/base.usd
 """
     endTimeCode = 1000000
     kilogramsPerUnit = 1

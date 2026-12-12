@@ -1,0 +1,186 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.3.2"
+    }
+    defaultPrim = "scout_v2"
+    endTimeCode = 1000000
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    startTimeCode = 0
+    upAxis = "Z"
+)
+
+over "scout_v2"
+{
+    over "Geometry"
+    {
+        over "base_link" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+        )
+        {
+            double[] newton:inertia = [0.7854166667, 3.748854167, 4.166770833, 0, 0, 0]
+            bool newton:selfCollisionEnabled = 0
+            point3f physics:centerOfMass = (0, 0, 0)
+            float3 physics:diagonalInertia = (0.78541666, 3.7488542, 4.166771)
+            float physics:mass = 50
+            quatf physics:principalAxes = (1, 0, 0, 0)
+
+            over "front_right_wheel_link" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.025293025386666664, 0.04334378895999999, 0.025293025386666664, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.025293026, 0.025293026, 0.04334379)
+                float physics:mass = 3.2
+                quatf physics:principalAxes = (-0.70710677, 0.70710677, 0, 0)
+
+                over "cylinder" (
+                    prepend apiSchemas = ["NewtonCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "front_left_wheel_link" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.025293025386666664, 0.04334378895999999, 0.025293025386666664, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.025293026, 0.025293026, 0.04334379)
+                float physics:mass = 3.2
+                quatf physics:principalAxes = (-0.70710677, 0.70710677, 0, 0)
+
+                over "cylinder" (
+                    prepend apiSchemas = ["NewtonCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "rear_left_wheel_link" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.025293025386666664, 0.04334378895999999, 0.025293025386666664, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.025293026, 0.025293026, 0.04334379)
+                float physics:mass = 3.2
+                quatf physics:principalAxes = (-0.70710677, 0.70710677, 0, 0)
+
+                over "cylinder" (
+                    prepend apiSchemas = ["NewtonCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "rear_right_wheel_link" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.025293025386666664, 0.04334378895999999, 0.025293025386666664, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, 0)
+                float3 physics:diagonalInertia = (0.025293026, 0.025293026, 0.04334379)
+                float physics:mass = 3.2
+                quatf physics:principalAxes = (-0.70710677, 0.70710677, 0, 0)
+
+                over "cylinder" (
+                    prepend apiSchemas = ["NewtonCollisionAPI"]
+                )
+                {
+                }
+            }
+
+            over "box" (
+                prepend apiSchemas = ["NewtonCollisionAPI"]
+            )
+            {
+            }
+
+            over "box_1" (
+                prepend apiSchemas = ["NewtonCollisionAPI"]
+            )
+            {
+            }
+        }
+    }
+
+    over "Physics"
+    {
+        def PhysicsRevoluteJoint "front_right_wheel" (
+            prepend apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 174.53293
+            float drive:angular:physics:stiffness = 0
+            float newton:friction = 20
+            uniform token physics:axis = "Y"
+            custom rel physics:body0
+            append rel physics:body0 = </scout_v2/Geometry/base_link>
+            custom rel physics:body1
+            append rel physics:body1 = </scout_v2/Geometry/base_link/front_right_wheel_link>
+            point3f physics:localPos0 = (0.249, -0.29153, -0.0702)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.9999997, -0.0007963267, 0, 0)
+            quatf physics:localRot1 = (0, -1, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "front_left_wheel" (
+            prepend apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 174.53293
+            float drive:angular:physics:stiffness = 0
+            float newton:friction = 20
+            uniform token physics:axis = "Y"
+            custom rel physics:body0
+            append rel physics:body0 = </scout_v2/Geometry/base_link>
+            custom rel physics:body1
+            append rel physics:body1 = </scout_v2/Geometry/base_link/front_left_wheel_link>
+            point3f physics:localPos0 = (0.249, 0.29153, -0.0702)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "rear_left_wheel" (
+            prepend apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 174.53293
+            float drive:angular:physics:stiffness = 0
+            float newton:friction = 20
+            uniform token physics:axis = "Y"
+            custom rel physics:body0
+            append rel physics:body0 = </scout_v2/Geometry/base_link>
+            custom rel physics:body1
+            append rel physics:body1 = </scout_v2/Geometry/base_link/rear_left_wheel_link>
+            point3f physics:localPos0 = (-0.249, 0.29153, -0.0702)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (1, 0, 0, 0)
+            quatf physics:localRot1 = (1, 0, 0, 0)
+        }
+
+        def PhysicsRevoluteJoint "rear_right_wheel" (
+            prepend apiSchemas = ["NewtonJointAPI", "PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+            float drive:angular:physics:damping = 174.53293
+            float drive:angular:physics:stiffness = 0
+            float newton:friction = 20
+            uniform token physics:axis = "Y"
+            custom rel physics:body0
+            append rel physics:body0 = </scout_v2/Geometry/base_link>
+            custom rel physics:body1
+            append rel physics:body1 = </scout_v2/Geometry/base_link/rear_right_wheel_link>
+            point3f physics:localPos0 = (-0.249, -0.29153, -0.0702)
+            point3f physics:localPos1 = (0, 0, 0)
+            quatf physics:localRot0 = (0.9999997, -0.0007963267, 0, 0)
+            quatf physics:localRot1 = (0, -1, 0, 0)
+        }
+    }
+}
+

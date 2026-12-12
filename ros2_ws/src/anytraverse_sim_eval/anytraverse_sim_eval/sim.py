@@ -4,7 +4,7 @@ Uses the standard `simulation_interfaces` services from isaacsim.ros2.sim_contro
 eval_app.py for teleporting articulations (which /set_entity_state cannot do).
 
 Smoke test (Isaac app must be running):
-    pixi run ros2 run anytraverse_sim_eval sim_smoke --world w5_scrubland_windy --robot jackal [--start s1]
+    pixi run ros2 run anytraverse_sim_eval sim_smoke --world w5_scrubland_windy --robot husky [--start s1]
 """
 
 from __future__ import annotations

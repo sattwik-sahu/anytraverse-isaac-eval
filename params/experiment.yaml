@@ -1,7 +1,7 @@
 # AnyTraverse evaluation parameters: the ONLY file an experiment designer edits.
 # The TUI grid is robots x worlds; each cell is one experiment (N laps start -> goal, teleport back between laps).
 
-robots: [jackal, husky, warthog, scout_mini, spot, go2]
+robots: [husky, warthog, scout_v2, spot, go2]
 
 worlds:
   # pair: spawn -> goal from assets/worlds/<world>/nav/experiments.yaml (s1..s8 / g1..g8)

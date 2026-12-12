@@ -3,48 +3,43 @@
 #
 # Sensor mounts are relative to the robot's bounding box in its base frame (computed in Isaac):
 #   camera: x = front - inset_m, z = top + height_m, pitched down pitch_deg (OAK-D Pro W optics, 640x480)
-#   lidar:  x = x_m, z = top + mast_m (Ouster OS1-32 RTX model)
+#   lidar:  x = x_m, z = top + mast_m (Ouster OS1-32 RTX model); low on small robots / dogs, higher on big ones
+#   camera body: the OAK-D Pro W mesh from Isaac's assets, on a short post if it sits above the body
 # nav: Nav2 limits (tools/gen_sim_configs.py -> config/sim/<robot>/nav2_params.yaml in the containers repo)
 # kind: wheeled -> cmd_vel -> differential drive graph in the USD; legged -> cmd_vel -> RL policy in isaac/ app.
 
 defaults:
-  camera: {inset_m: 0.05, height_m: 0.06, pitch_deg: 10.0, width: 640, height: 480, hfov_deg: 95.0}
+  camera: {inset_m: 0.05, height_m: 0.035, pitch_deg: 10.0, width: 640, height: 480, hfov_deg: 95.0}
   lidar: {x_m: 0.0, mast_m: 0.15, config: "OS1", variant: "OS1_REV6_32ch10hz1024res"}
 
 robots:
-  jackal:
-    kind: wheeled
-    xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/j100/j100.urdf.xacro], macro: j100}
-    max_speed: 2.0
-    lidar: {x_m: -0.05, mast_m: 0.25}
-    nav: {vx_max: 1.5, wz_max: 2.0, turning_radius: 0.4}
   husky:
     kind: wheeled
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/a200/a200.urdf.xacro], macro: a200}
     max_speed: 1.0
-    lidar: {x_m: -0.1, mast_m: 0.25}
+    lidar: {x_m: -0.1, mast_m: 0.12}
     nav: {vx_max: 1.0, wz_max: 1.5, turning_radius: 0.5}
   warthog:
     kind: wheeled
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/w200/w200.urdf.xacro], macro: w200}
     max_speed: 4.0
-    lidar: {x_m: 0.0, mast_m: 0.2}
+    lidar: {x_m: 0.0, mast_m: 0.15}
     nav: {vx_max: 2.0, wz_max: 1.5, turning_radius: 1.0}
-  scout_mini:
+  scout_v2:             # AgileX Scout 2.0 (outdoor skid-steer, 0.93 x 0.70 m, 1.5 m/s)
     kind: wheeled
-    urdf: {file: scout/scout_description/urdf/scout_mini.urdf, package: scout_description, package_dir: scout/scout_description,
+    urdf: {file: scout/scout_description/urdf/scout_v2.xacro, package: scout_description, package_dir: scout/scout_description,
            source: "https://github.com/agilexrobotics/ugv_gazebo_sim (humble)"}
-    max_speed: 2.0
-    lidar: {x_m: -0.05, mast_m: 0.25}
-    nav: {vx_max: 1.5, wz_max: 2.0, turning_radius: 0.4}
+    max_speed: 1.5
+    lidar: {x_m: -0.1, mast_m: 0.08}
+    nav: {vx_max: 1.5, wz_max: 1.5, turning_radius: 0.5}
   spot:
     kind: legged
     usd: /Isaac/Robots/BostonDynamics/spot/spot.usd
     base_body: body
     policy: spot         # isaacsim.robot.policy.examples bundled flat-terrain policy
     max_speed: 1.5
-    camera: {inset_m: 0.0, height_m: 0.02}
-    lidar: {x_m: -0.1, mast_m: 0.12}
+    camera: {inset_m: 0.0, height_m: 0.035}
+    lidar: {x_m: -0.1, mast_m: 0.05}
     nav: {vx_max: 1.2, vy_max: 0.5, wz_max: 1.5, turning_radius: 0.3}
   go2:
     kind: legged
@@ -52,6 +47,6 @@ robots:
     base_body: base
     policy: go2_offroad  # blind offroad policy trained for these worlds (training/go2_rough, assets/policies/go2_offroad)
     max_speed: 1.0
-    camera: {inset_m: 0.0, height_m: 0.02}
-    lidar: {x_m: -0.05, mast_m: 0.10}
+    camera: {inset_m: 0.0, height_m: 0.035}
+    lidar: {x_m: -0.05, mast_m: 0.05}
     nav: {vx_max: 1.0, vy_max: 0.4, wz_max: 1.5, turning_radius: 0.3}

@@ -77,6 +77,14 @@ python3 training/go2_rough/make_deploy_files.py training/go2_rough/logs/rsl_rl/g
 until you stop the container. `make_deploy_files.py` then writes the three deployment files
 and pins the new sha256 in `isaac/quadruped_controller.py`.
 
+!!! question "PhysX or Newton?"
+    `PHYSICS=newton_mjwarp training/go2_rough/train.sh train` trains on Newton (MuJoCo-Warp) instead of PhysX.
+    On this machine Newton ran about 13 % faster per iteration (2.45 s vs 2.81 s over the first 15 iterations,
+    4096 envs), so about 8 minutes saved on a full run. The shipped policy is trained on PhysX because the
+    evaluation runs on Isaac Sim's PhysX: the same contact model in training and deployment means no
+    sim-to-sim gap. A Newton-trained policy needs the same checks in Isaac Sim (forward, turn, sideways,
+    reverse on w3, w5, w6) before you ship it.
+
 !!! info "Why `env.yaml` isn't copied as is"
     Isaac Lab 3.0 exports a newer config format than Isaac Sim 6.2's runner reads. `make_deploy_files.py` starts
     from NVIDIA's bundled Go2 deployment config (same robot, gains and timing) and patches in the motor limits
