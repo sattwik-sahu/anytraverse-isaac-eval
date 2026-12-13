@@ -16,7 +16,7 @@
 
 !!! note "The 34 GB Isaac Lab image is not needed"
     It is only for retraining the Go2 policy ([Locomotion policies](../parameters/policies.md#retrain-or-fine-tune)).
-    `pixi run eval` never downloads it.
+    `pixi run build` never builds it.
 
 ## 1. Isaac Sim 6.2.0
 
@@ -46,25 +46,32 @@ cd anytraverse-isaac-eval
 
     The eval prints this command if you pick a missing world.
 
-## 3. First run
+## 3. Build (once)
+
+```bash
+pixi run build
+```
+
+Installs the pixi environment, builds the ROS packages and the three docker images (~14 GB, **20–40 min** the
+first time). Run it again after `git pull`; images that already exist are skipped (`pixi run build-images --force`
+rebuilds them).
+
+## 4. First run
 
 ```bash
 pixi run eval
 ```
 
-The first run, once only:
-
-1. installs the pixi environment and builds the ROS packages (minutes);
-2. asks for **your name** (saved in `.env`, written into your run records);
-3. builds the three docker images, ~14 GB (**20–40 min**);
-4. shows the [experiment grid](../tutorials/run-an-evaluation.md#1-the-grid).
+It asks for **your name** (saved in `.env`, written into your run records), then shows the
+[experiment grid](../tutorials/run-an-evaluation.md#1-the-grid). `eval` never builds anything; if something is
+missing it tells you to run `pixi run build`.
 
 The first experiment also downloads AnyTraverse's model weights (~2 GB, cached in a docker volume).
 
 !!! note "Change your name later"
     Edit `EVALUATOR_NAME` in `.env` (gitignored; see [Environment](../parameters/environment.md)).
 
-## 4. Foxglove
+## 5. Foxglove
 
 You watch the robot and answer calls in [Foxglove](https://foxglove.dev). Use the **desktop app**: it installs
 local extensions without a paid seat. [How to connect](../tutorials/run-an-evaluation.md#3-foxglove).

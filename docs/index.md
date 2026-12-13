@@ -14,7 +14,8 @@ to the start and the costmaps are cleared, but AnyTraverse keeps its memory: lap
 saves.
 
 ```bash
-pixi run eval   # the only command you need
+pixi run build   # once
+pixi run eval    # every time
 ```
 
 | | | |

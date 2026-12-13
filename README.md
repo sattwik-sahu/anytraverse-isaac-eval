@@ -9,7 +9,8 @@ human operator calls + scene history) in six offroad Isaac Sim 6.2 worlds with f
 git clone --recurse-submodules https://github.com/sattwik-sahu/anytraverse-isaac-eval.git
 cd anytraverse-isaac-eval
 git lfs pull --include "assets/worlds/w5_scrubland_windy/**"   # worlds are fetched one by one
-pixi run eval                                                   # the only command an evaluator runs
+pixi run build                                                  # once: ROS packages + docker images (~14 GB)
+pixi run eval                                                   # run experiments
 ```
 
 **Documentation:** <https://sattwik-sahu.github.io/anytraverse-isaac-eval/>: setup, quick start, tutorials, every

@@ -1,6 +1,7 @@
-"""`pixi run eval`: the only command an evaluator runs.
+"""`pixi run eval`: run experiments (after a one-time `pixi run build`).
 
-First run asks for the evaluator's name (stored in the gitignored .env) and builds missing docker images.
+First run asks for the evaluator's name (stored in the gitignored .env). Never builds anything: missing docker
+images stop it with a pointer to `pixi run build`.
 Then: grid -> pick a cell -> run it (runner.Runner) -> back to the grid. `--robot R --world W` skips the grid.
 """
 
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from . import records
 from .config import Params, read_env, slug, write_env
-from .runner import Runner, build_images, check_ready, docker_images_missing, log
+from .runner import Runner, check_ready, docker_images_missing, log
 
 
 def ask_identity() -> tuple[str, str]:
@@ -43,7 +44,7 @@ def main() -> None:
     user, isaac = ask_identity()
     missing = docker_images_missing()
     if missing:
-        build_images(missing)
+        raise SystemExit(f"docker images not built: {missing}. Run `pixi run build` once, then `pixi run eval`.")
     while True:
         if a.robot and a.world:
             choice = (a.robot, a.world)

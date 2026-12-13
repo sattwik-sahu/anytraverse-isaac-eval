@@ -444,12 +444,6 @@ def docker_images_missing() -> list[str]:
     return missing
 
 
-def build_images(services: list[str]) -> None:
-    log(f"first run: building docker images {services} (takes a while, only once)")
-    env = dict(os.environ, CONFIG_DIR="/dev/null", INIT_PROMPT="-", ROBOTS_DIR="/dev/null")
-    subprocess.run(COMPOSE + ["build", *services], cwd=repo_root(), env=env, check=True)
-
-
 def check_ready(cell: Cell) -> list[str]:
     """Things that would make the run fail early, as human-readable problems."""
     problems = []

@@ -1,6 +1,6 @@
 # Quick start
 
-Your first experiment: Scout 2.0 in w5 (rocky scrubland). Assumes [Setup](setup.md) is done.
+Your first experiment: Scout 2.0 in w5 (rocky scrubland). Assumes [Setup](setup.md) is done, including `pixi run build`.
 
 ```bash
 git lfs pull --include "assets/worlds/w5_scrubland_windy/**"    # 0.5 GB

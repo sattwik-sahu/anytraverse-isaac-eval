@@ -213,3 +213,9 @@ says "whole run"), and local vs. global `pointcloud_topic` differ (`/warthog/ous
 | Lidar mast | Per robot, low: 5 cm on the dogs, 8 cm Scout, 12 cm Husky, 15 cm Warthog. Lowest beams hit the robot's front deck; those points are behind the camera so the semantic layer drops them |
 | Camera body | Isaac's `Sensors/Luxonis/OAK-D_Pro_W_PoE` mesh referenced under `camera_link` (its own cameras/IMU deactivated), lens 5 mm behind our optical centre; box visual in the URDF for Foxglove |
 | Training physics | PhysX kept (deployment is Isaac Sim PhysX). Newton (`PHYSICS=newton_mjwarp`) measured ~13 % faster per iteration; available in `train.sh`, not used for the shipped policy |
+
+## Changes 2026-12-13 (maintainer)
+
+| Topic | Decision |
+|---|---|
+| Build vs run | Supersedes "ONE command". `pixi run build` (= `build-ros` colcon + `build-images` for missing docker images, default buildx builder; `--force` rebuilds) is run once and after pulls; `pixi run eval` never builds and stops with a pointer to `pixi run build` if anything is missing |

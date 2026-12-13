@@ -14,16 +14,18 @@ pixi run eval [-- --robot NAME --world NAME] [-- --bag lite|full]
 
 Arguments after `--` go to the eval program (pixi's own flags come before it).
 
-!!! note "What `pixi run eval` does first"
-    It builds the host ROS packages (`pixi run build`, quick when nothing changed). It then asks for the name and
-    Isaac Sim path if `.env` doesn't have them, builds missing docker images, and only then opens the grid.
+!!! note "`eval` builds nothing"
+    It asks for the name and Isaac Sim path if `.env` doesn't have them, then opens the grid. If the ROS packages
+    or the docker images are missing it stops and tells you to run `pixi run build`.
 
 ## Other tasks
 
 | Task | Who | What |
 |---|---|---|
 | `pixi run test` | developers | Unit tests (params, names, records, bag profiles). |
-| `pixi run build` | automatic | colcon build of the host packages (orchestrator, `isaacsim_bringup`, `anytraverse_msgs`). |
+| `pixi run build` | everyone, once | `build-ros` + `build-images`. Run again after pulling changes. |
+| `pixi run build-ros` | | colcon build of the host packages (orchestrator, `isaacsim_bringup`, `anytraverse_msgs`). |
+| `pixi run build-images [--force]` | | Builds missing eval docker images with the `default` buildx builder; `--force` rebuilds all three. |
 | `pixi run gen-configs` | maintainer | Regenerates `config/sim/<robot>/` in the containers repo from `specs.yaml` + `robot.json`. |
 | `pixi run zenoh` | debugging | A Zenoh router in the foreground (eval starts one itself when port 7447 is free). |
 | `pixi run tools/run_isaac.sh <script> [args]` | maintainer | Runs a script in Isaac Sim's Python with the ROS 2 (Zenoh) environment. |
