@@ -12,7 +12,8 @@ setup(
     install_requires=["setuptools"],
     zip_safe=True,
     entry_points={"console_scripts": [
-        "eval = anytraverse_sim_eval.cli:main",
-        "sim_smoke = anytraverse_sim_eval.sim:smoke_main",
+        "eval = anytraverse_sim_eval.cli:eval_main",
+        "sim = anytraverse_sim_eval.cli:sim_main",
+        "bag_throttle = anytraverse_sim_eval.bag_throttle:main",
     ]},
 )

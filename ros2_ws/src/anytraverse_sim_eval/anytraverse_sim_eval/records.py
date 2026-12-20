@@ -41,6 +41,7 @@ def write_index(directory: Path | None = None) -> Path:
         "users": sorted({r["user"]["slug"] for r in runs}),
         "runs": [{
             "run_id": r["run_id"], "user": r["user"]["slug"], "robot": r["robot"], "world": r["world"],
+            "experiment": r.get("experiment", "laps"),
             "status": r["status"], "laps": [lap["result"] for lap in r.get("laps", [])],
             "hoc_requests": [lap.get("hoc_requests", 0) for lap in r.get("laps", [])],
         } for r in runs],
@@ -50,7 +51,7 @@ def write_index(directory: Path | None = None) -> Path:
     return path
 
 
-def completed_cells(user_slug: str, directory: Path | None = None) -> set[tuple[str, str]]:
-    """(robot, world) pairs this evaluator has completed: drives the green boxes of the TUI grid."""
+def completed_cells(user_slug: str, experiment: str = "laps", directory: Path | None = None) -> set[tuple[str, str]]:
+    """(robot, world) pairs this evaluator has completed in this experiment: drives the green boxes of the TUI grid."""
     return {(r["robot"], r["world"]) for r in load_runs(directory)
-            if r["user"]["slug"] == user_slug and r["status"] == COMPLETED}
+            if r.get("experiment", "laps") == experiment and r["user"]["slug"] == user_slug and r["status"] == COMPLETED}
