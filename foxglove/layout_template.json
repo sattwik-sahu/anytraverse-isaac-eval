@@ -1,30 +1,5 @@
 {
   "configById": {
-    "Teleop!2vrk3xg": {
-      "topic": "/cmd_vel_gated",
-      "publishRate": 10,
-      "autoSendStopOnRelease": true,
-      "upButton": {
-        "field": "linear-x",
-        "value": 0.7
-      },
-      "downButton": {
-        "field": "linear-x",
-        "value": -0.7
-      },
-      "leftButton": {
-        "field": "angular-z",
-        "value": 0.4
-      },
-      "rightButton": {
-        "field": "angular-z",
-        "value": -0.4
-      },
-      "stopButton": {
-        "field": "linear-x",
-        "value": 0
-      }
-    },
     "Plot!44rbpbi": {
       "paths": [
         {
@@ -50,7 +25,7 @@
       "paths": [
         {
           "timestampMethod": "receiveTime",
-          "value": "/cmd_vel_gated.linear.x",
+          "value": "/go1/cmd_vel.linear.x",
           "enabled": true,
           "color": "#4e98e2",
           "id": "92ac0f41-cccd-4dcb-8c0f-0bcbd759bf7e",
@@ -58,7 +33,7 @@
         },
         {
           "timestampMethod": "receiveTime",
-          "value": "/cmd_vel_gated.angular.z",
+          "value": "/go1/cmd_vel.angular.z",
           "enabled": true,
           "color": "#f5774d",
           "id": "2059dc3f-c906-4de6-bc95-48f06e337eb7",
@@ -66,6 +41,20 @@
         }
       ],
       "foxglovePanelTitle": "Gated Velocity"
+    },
+    "Tab!4kf658d": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "1",
+          "layout": {
+            "direction": "row",
+            "first": "Image!1454hvw",
+            "second": "Image!4ji5y4v",
+            "splitPercentage": 51.63080061193269
+          }
+        }
+      ]
     },
     "Image!1454hvw": {
       "cameraState": {
@@ -124,14 +113,16 @@
         },
         "/plan": {
           "visible": true,
-          "lineWidth": 0.0256,
+          "lineWidth": 0.1521,
           "gradient": [
-            "#976bffff",
-            "rgba(124, 107, 255, 0.5)"
+            "#ffe600ff",
+            "#ffe600ff"
           ]
         },
         "/global_costmap/costmap": {
-          "visible": true
+          "visible": true,
+          "colorMode": "costmap",
+          "alpha": 0.2
         }
       },
       "layers": {},
@@ -145,11 +136,12 @@
         "poseEstimateThetaDeviation": 0.26179939
       },
       "imageMode": {
-        "imageTopic": "/flir_camera/image_raw/compressed",
-        "rotation": 0
+        "imageTopic": "/go1/follow_cam/image_raw",
+        "rotation": 0,
+        "calibrationTopic": "/go1/follow_cam/camera_info"
       },
       "synchronize": false,
-      "foxglovePanelTitle": "Camera Feed"
+      "foxglovePanelTitle": "Follow camera"
     },
     "Image!4ji5y4v": {
       "cameraState": {
@@ -197,9 +189,9 @@
         "poseEstimateThetaDeviation": 0.26179939
       },
       "imageMode": {
-        "imageTopic": "/flir_camera/image_rect/compressed",
+        "imageTopic": "/go1/camera/image_raw",
         "rotation": 0,
-        "rectifyImage": true,
+        "rectifyImage": false,
         "synchronize": false,
         "overlayTopics": [
           {
@@ -211,10 +203,11 @@
             "blendMode": "alpha",
             "pixelAlphaMode": "none"
           }
-        ]
+        ],
+        "calibrationTopic": "/go1/camera/camera_info"
       },
       "synchronize": false,
-      "foxglovePanelTitle": "Traversability Overlay"
+      "foxglovePanelTitle": "Onboard camera + traversability"
     },
     "3D!18i6zy7": {
       "layers": {
@@ -242,9 +235,9 @@
         }
       },
       "cameraState": {
-        "distance": 8.362406704321845,
+        "distance": 15.475618749884571,
         "perspective": true,
-        "phi": 38.56283197517262,
+        "phi": 38.56283197517506,
         "target": [
           0,
           0,
@@ -261,7 +254,7 @@
           0,
           1
         ],
-        "thetaOffset": 103.16955061983722,
+        "thetaOffset": 103.16955061983724,
         "fovy": 45,
         "near": 0.5,
         "far": 5000
@@ -270,156 +263,38 @@
       "followTf": "base_link",
       "scene": {},
       "transforms": {
-        "frame:camera_link": {
+        "frame:map": {
           "visible": true
-        },
-        "frame:world": {
-          "visible": false
         },
         "frame:odom": {
-          "visible": true
-        },
-        "frame:camera_optical_link": {
-          "visible": false
-        },
-        "frame:base_link_frd": {
-          "visible": false
-        },
-        "frame:base_link": {
-          "visible": true
-        },
-        "frame:odom_ned": {
-          "visible": false
-        },
-        "frame:map_ned": {
-          "visible": false
-        },
-        "frame:flir_camera": {
           "visible": false
         }
       },
       "topics": {
-        "/camera/color/camera_info": {
+        "/go1/robot_description": {
           "visible": true
         },
-        "/camera/color/image_raw/compressed": {
-          "visible": true,
-          "cameraInfoTopic": "/camera/color/camera_info",
-          "projectionFrameId": "odom"
-        },
-        "/camera/points": {
+        "/go1/lidar/points": {
           "visible": true,
           "colorField": "z",
           "colorMode": "colormap",
-          "colorMap": "turbo"
-        },
-        "/initialpose": {
-          "visible": false
-        },
-        "/camera/depth/image_raw/compressedDepth": {
-          "visible": false,
-          "cameraInfoTopic": "/camera/color/camera_info",
-          "projectionFrameId": "base_link"
-        },
-        "/anytraverse/obstacle_points": {
-          "visible": true,
-          "colorField": "_auto_distance",
-          "colorMode": "colormap",
           "colorMap": "turbo",
-          "stixelsEnabled": false,
-          "explicitAlpha": 1,
-          "decayTime": 0,
-          "pointSize": 2.96
+          "pointSize": 2
         },
-        "/anytraverse/trav_map": {
+        "/global_costmap/costmap": {
+          "visible": true,
+          "colorMode": "costmap",
+          "alpha": 0.6
+        },
+        "/local_costmap/costmap": {
           "visible": false,
-          "cameraInfoTopic": "/camera/color/camera_info",
-          "projectionFrameId": "odom"
+          "colorMode": "costmap"
         },
         "/local_costmap/published_footprint": {
           "visible": true
         },
-        "/global_costmap/published_footprint": {
-          "visible": false
-        },
-        "/local_costmap/voxel_grid": {
-          "visible": false
-        },
-        "/local_costmap/voxel_layer": {
-          "visible": false
-        },
-        "/local_costmap/clearing_endpoints": {
-          "visible": false
-        },
-        "/collision_monitor/collision_points_marker": {
-          "visible": false
-        },
-        "/global_costmap/clearing_endpoints": {
-          "visible": false
-        },
-        "/lookahead_collision_arc": {
-          "visible": false
-        },
-        "/plan_smoothed": {
-          "visible": true
-        },
-        "/polygon_stop": {
-          "visible": false
-        },
-        "/map": {
-          "visible": false
-        },
-        "/slam_toolbox/graph_visualization": {
-          "visible": false
-        },
-        "/global_costmap/obstacle_layer": {
-          "visible": false
-        },
-        "/global_costmap/static_layer": {
-          "visible": false
-        },
-        "/local_costmap/costmap": {
-          "visible": false
-        },
-        "/cost_cloud": {
-          "visible": false
-        },
-        "/global_costmap/costmap": {
-          "visible": true
-        },
         "/plan": {
           "visible": true
-        },
-        "/transformed_global_plan": {
-          "visible": false
-        },
-        "/marker": {
-          "visible": false
-        },
-        "/local_costmap/obstacle_layer": {
-          "visible": false
-        },
-        "/goal_pose": {
-          "visible": false,
-          "type": "axis"
-        },
-        "/received_global_plan": {
-          "visible": false
-        },
-        "/local_plan": {
-          "visible": false
-        },
-        "/move_base_simple/goal": {
-          "visible": false
-        },
-        "/lidar/points": {
-          "visible": true,
-          "colorField": "intensity",
-          "colorMode": "colormap",
-          "colorMap": "turbo"
-        },
-        "/local_costmap/segmentation_layer": {
-          "visible": false
         }
       },
       "publish": {
@@ -435,6 +310,57 @@
       "synchronize": false,
       "foxglovePanelTitle": "3D Navigation",
       "fixedFrame": "base_link"
+    },
+    "Teleop!2vrk3xg": {
+      "topic": "/go1/cmd_vel_teleop",
+      "publishRate": 10,
+      "autoSendStopOnRelease": true,
+      "upButton": {
+        "field": "linear-x",
+        "value": 0.7
+      },
+      "downButton": {
+        "field": "linear-x",
+        "value": -0.7
+      },
+      "leftButton": {
+        "field": "angular-z",
+        "value": 1.0
+      },
+      "rightButton": {
+        "field": "angular-z",
+        "value": -1.0
+      },
+      "stopButton": {
+        "field": "linear-x",
+        "value": 0
+      }
+    },
+    "Tab!c5uoxw": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Navigation Velocity",
+          "layout": "Plot!44rbpbi"
+        },
+        {
+          "title": "Gated Velocity",
+          "layout": "Plot!skrtfs"
+        }
+      ]
+    },
+    "Tab!394eupr": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Camera Views",
+          "layout": "Tab!4kf658d"
+        },
+        {
+          "title": "3D",
+          "layout": "3D!18i6zy7"
+        }
+      ]
     },
     "Table!1ojlcjw": {
       "topicPath": "/state.trav_prefs"
@@ -454,14 +380,7 @@
         }
       ]
     },
-    "CallService!4gwrj8h": {
-      "requestPayload": "{\n  \"prompt\": \"dirt: 1\"\n}",
-      "layout": "vertical",
-      "timeoutSeconds": 10,
-      "serviceName": "/human_call",
-      "buttonText": "Update Preferences",
-      "foxglovePanelTitle": "Human Operator Call"
-    },
+    "hoc-panel.HOC!3uvd4d5": {},
     "Image!4foeax9": {
       "cameraState": {
         "distance": 20,
@@ -661,29 +580,14 @@
     "first": {
       "first": {
         "first": {
-          "first": {
-            "first": "Teleop!2vrk3xg",
-            "second": "Plot!44rbpbi",
-            "direction": "row",
-            "splitPercentage": 24.6875
-          },
-          "second": "Plot!skrtfs",
+          "first": "Teleop!2vrk3xg",
+          "second": "Tab!c5uoxw",
           "direction": "row",
-          "splitPercentage": 56.46387832699619
+          "splitPercentage": 34.39896377983989
         },
-        "second": {
-          "direction": "row",
-          "first": {
-            "first": "Image!1454hvw",
-            "second": "Image!4ji5y4v",
-            "direction": "column",
-            "splitPercentage": 50.1937984496124
-          },
-          "second": "3D!18i6zy7",
-          "splitPercentage": 19.250780437044746
-        },
+        "second": "Tab!394eupr",
         "direction": "column",
-        "splitPercentage": 26.18025751072961
+        "splitPercentage": 29.649892310836517
       },
       "second": {
         "first": {
@@ -692,7 +596,7 @@
           "direction": "column",
           "splitPercentage": 68.19424046692237
         },
-        "second": "CallService!4gwrj8h",
+        "second": "hoc-panel.HOC!3uvd4d5",
         "direction": "column",
         "splitPercentage": 44.26470588235295
       },
