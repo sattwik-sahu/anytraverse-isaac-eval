@@ -6,8 +6,7 @@ The robots are spawned in a tight V facing a low, wide camera, then physics runs
 wheeled robots settle on the terrain and the dogs stand on their own locomotion policies (zero command).
 The timeline is then paused and the frame is path traced and colour graded.
 
-Physics runs at 1000 Hz; each dog's policy is ticked at its training rate (Spot every 2nd step = 500 Hz,
-Go2 every 5th = 200 Hz).
+Physics runs at 1000 Hz; each dog's policy is ticked at its training rate (every 5th step = 200 Hz).
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "ros2_ws" / "src" / "anytraverse_sim_eval"))
+sys.path[:0] = [str(REPO / "ros2_ws" / "src" / "anytraverse_sim_eval"), str(REPO / "isaac")]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--world", default="w3_foothills_morning")
@@ -39,26 +38,28 @@ import numpy as np  # noqa: E402
 import omni.replicator.core as rep  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
+import isaacsim.core.experimental.utils.app as app_utils  # noqa: E402
+
+app_utils.enable_extension("isaacsim.pip.onnx")
 from isaacsim.core.rendering_manager import RenderingManager  # noqa: E402
 from isaacsim.core.simulation_manager import IsaacEvents, SimulationManager  # noqa: E402
-from isaacsim.robot.policy.examples import PolicyArtifact, RobotPolicyRunner, get_go2_spec, get_spot_spec  # noqa: E402
+from isaacsim.robot.policy.examples import PolicyArtifact, RobotPolicyRunner, get_go2_spec  # noqa: E402
 from PIL import Image, ImageEnhance  # noqa: E402
 from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics  # noqa: E402
 
 from anytraverse_sim_eval.world import Pose2D, Robot, World  # noqa: E402
+from leapp_policy import LeappRunner  # noqa: E402
 
 PHYSICS_HZ = 1000
 # (robot, right m, depth m) in the camera's frame: Warthog looming at the back, wheeled on the flanks, dogs inside up front
-LINEUP = [("warthog", 0.0, 4.1), ("husky", -2.0, 3.0), ("scout_v2", 2.05, 3.0), ("go2", -0.82, 2.0), ("spot", 1.0, 2.2)]
+LINEUP = [("warthog", 0.0, 4.1), ("husky", -2.0, 3.0), ("scout_v2", 2.05, 3.0), ("go2", -0.82, 2.0), ("go1", 1.0, 2.2)]
 CAM_HEIGHT, FOCAL_MM, APERTURE_MM = 0.22, 18.0, 36.0
 LOOK_HEIGHT = 0.85                     # m above the ground at the group centre
 CAM_DEPTH = 3.8                         # m from the group centre to the camera
 
 
-def policy_spec(policy: str):
-    """Same specs as isaac/quadruped_controller.py, without its ROS import."""
-    if policy == "spot":
-        return get_spot_spec()
+def go2_spec():
+    """Same spec as isaac/quadruped_controller.py, without its ROS import."""
     d = REPO / "assets" / "policies" / "go2_offroad"
     sha = (REPO / "isaac" / "quadruped_controller.py").read_text().split('GO2_OFFROAD_SHA256 = "')[1].split('"')[0]
     art = PolicyArtifact.from_files(str(d / "policy.pt"), str(d / "env.yaml"), str(d / "IO_descriptors.yaml"),
@@ -106,8 +107,11 @@ for name, right, depth in LINEUP:
             p.SetActive(False)
     if robot.meta.get("kind") == "legged":
         q = yaw_quat(yaw)
-        runner = RobotPolicyRunner(policy_spec(SPECS[name]["policy"]), prim_path=path, position=[x, y, z],
-                                   orientation=[q.GetReal(), *q.GetImaginary()])
+        pose = {"position": [x, y, z], "orientation": [q.GetReal(), *q.GetImaginary()]}
+        if name == "go1":
+            runner = LeappRunner(REPO / "assets" / "policies" / SPECS[name]["policy"], path, 200.0, **pose)
+        else:
+            runner = RobotPolicyRunner(go2_spec(), prim_path=path, **pose)
         runner.spawn()
         runners.append([runner, round(PHYSICS_HZ * runner.physics_dt), False])
     print(f"[hero] {name} at ({x:.1f}, {y:.1f}, {z:.2f})", flush=True)
@@ -124,7 +128,11 @@ def on_physics(_dt: float, _ctx: object) -> None:
     tick += 1
     for r in runners:
         runner, every, started = r
-        if tick % every or runner.articulation is None or not runner.articulation.is_physics_tensor_entity_valid():
+        if tick % every:
+            continue
+        if runner.articulation is None and isinstance(runner, LeappRunner):
+            runner.connect()
+        if runner.articulation is None or not runner.articulation.is_physics_tensor_entity_valid():
             continue
         if started:
             runner.step(runner.physics_dt, [0.0, 0.0, 0.0])
@@ -156,7 +164,7 @@ fill_pos = eye + Gf.Vec3d(fx, fy, 0) * 2.5 + Gf.Vec3d(0, 0, 2.2)
 fill = UsdLux.RectLight.Define(st, "/World/HeroFill")
 fill.CreateWidthAttr(3.0)
 fill.CreateHeightAttr(2.0)
-fill.CreateIntensityAttr(4000.0)
+fill.CreateIntensityAttr(14000.0)
 fill.CreateColorAttr(Gf.Vec3f(1.0, 0.92, 0.82))                 # warm
 fill.AddTransformOp().Set(Gf.Matrix4d().SetLookAt(fill_pos, target, Gf.Vec3d(0, 0, 1)).GetInverse())
 
@@ -173,15 +181,15 @@ for _ in range(60):
 rep.orchestrator.step(rt_subframes=max(1, a.spp // 16))
 img = np.asarray(ann.get_data())[..., :3].astype(np.float32) / 255.0
 
-# grade: contrast, teal shadows / warm highlights, slight desaturation, vignette
+# grade: contrast, teal shadows / warm highlights, fuller colour, vignette
 lum = img @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-img = img + (img - img.mean()) * 0.22
+img = img + (img - img.mean()) * 0.12
 shadow, high = np.clip(1 - lum * 2, 0, 1)[..., None], np.clip(lum * 2 - 1, 0, 1)[..., None]
 img = img + shadow * np.array([-0.03, 0.01, 0.04]) + high * np.array([0.05, 0.02, -0.04])
 yy, xx = np.mgrid[0:H, 0:W]
 rad = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 1.6)) ** 2)
 img *= (1 - 0.6 * np.clip(rad - 0.5, 0, 1) ** 1.4)[..., None]
-out = ImageEnhance.Color(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))).enhance(0.88)
+out = ImageEnhance.Color(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))).enhance(1.1)
 a.out.parent.mkdir(parents=True, exist_ok=True)
 out.save(a.out, quality=90)
 print(f"[hero] -> {a.out} ({a.out.stat().st_size / 1e6:.1f} MB)", flush=True)
