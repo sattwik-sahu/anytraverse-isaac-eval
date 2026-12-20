@@ -1,6 +1,6 @@
 """What every experiment shares: it runs in a session, records a bag and leaves a run record.
 
-A new experiment is a subclass with a `name` and a `run_trials()`, listed in cli.EXPERIMENTS (docs: "Add an experiment").
+A new experiment is a subclass with a `name`, `title`, `description` and `run_trials()`, listed in cli.EXPERIMENTS (docs: "Add an experiment").
 """
 
 from __future__ import annotations
@@ -26,11 +26,14 @@ class Experiment:
 
     Attributes:
         name: Written into the run record and used with `pixi run eval -- --experiment NAME`.
+        title, description: What the experiment manager shows; the description appears dim below the title.
         session: The loaded robot + world; `session.ros` and `session.sim` drive it.
         results: One dict per trial, saved as `laps` in the run record. Fill it as you go: an aborted run keeps it.
     """
 
     name = ""
+    title = ""
+    description = ""
 
     def __init__(self, params: Params, cell: Cell, user: str, bag_profile: str | None = None) -> None:
         self.p, self.cell, self.user = params, cell, user

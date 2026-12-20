@@ -3,8 +3,8 @@
 pixi run sim    load a robot and a world and keep them open, with AnyTraverse, Nav2 and Foxglove
 pixi run eval   run an experiment: in the open sim if there is one, else in its own (which closes afterwards)
 
-Both show the robots x worlds grid unless --robot and --world are given. `eval` asks for the evaluator's name (Enter =
-same person as last time, kept in the gitignored .env); it goes into the bag name, its metadata and the run record.
+`eval` opens the experiment manager (tui.py): your name (first time only, kept in the gitignored .env; it goes into the
+bag name, its metadata and the run record), the experiment, the robot and the world. Flags skip these questions.
 """
 
 from __future__ import annotations
@@ -18,25 +18,11 @@ from pathlib import Path
 from . import records
 from .config import Cell, Params, read_env, slug, write_env
 from .experiment import Experiment
-from .laps import Laps
+from .populate_history import PopulateHistory
 from .session import Session, check_ready, docker_images_missing, foxglove_help, log, logs_dir
+from .tui import Choice, Manager
 
-EXPERIMENTS: dict[str, type[Experiment]] = {e.name: e for e in (Laps,)}
-
-
-def ask_name(name: str | None) -> str:
-    """Evaluator name: asked unless given."""
-    last = read_env().get("EVALUATOR_NAME", "")
-    while True:
-        name = name or input(f"Evaluator name{f' [{last}]' if last else ''}: ").strip() or last
-        try:
-            slug(name)
-            break
-        except ValueError:
-            name = None
-    if name != last:
-        write_env({"EVALUATOR_NAME": name})
-    return name
+EXPERIMENTS: dict[str, type[Experiment]] = {e.name: e for e in (PopulateHistory,)}
 
 
 def isaac_path() -> str:
@@ -56,24 +42,20 @@ def check_images() -> None:
         raise SystemExit(f"docker images not built: {missing}. Run `pixi run build` once, then try again.")
 
 
-def pick_cell(params: Params, robot: str | None, world: str | None, title: str, done: set[tuple[str, str]]) -> Cell | None:
-    """The cell given by --robot and --world, or chosen in the grid; None if the user quits or it can't run."""
-    if robot and world:
-        for kind, name, known in (("robot", robot, params.robots), ("world", world, list(params.worlds))):
-            if name not in known:
-                raise SystemExit(f"unknown {kind} {name!r}. Choose one of: {', '.join(known)}")
-        choice = (robot, world)
-    else:
-        from .tui import GridApp
+def check_args(params: Params, robot: str | None, world: str | None) -> None:
+    for kind, name, known in (("robot", robot, params.robots), ("world", world, list(params.worlds))):
+        if name is not None and name not in known:
+            raise SystemExit(f"unknown {kind} {name!r}. Choose one of: {', '.join(known)}")
+    if (robot is None) != (world is None):
+        raise SystemExit("give both --robot and --world, or neither (then you choose in the grid)")
 
-        choice = GridApp(title, params.robots, list(params.worlds), done).run()
-        if choice is None:
-            raise SystemExit
-    cell = params.cell(*choice)
+
+def is_ready(cell: Cell) -> bool:
+    """Prints what is missing for this cell, if anything."""
     problems = check_ready(cell)
     for p in problems:
         log(f"\033[31mcannot run:\033[0m {p}")
-    return None if problems else cell
+    return not problems
 
 
 def sim_main() -> None:
@@ -83,11 +65,15 @@ def sim_main() -> None:
     ap.add_argument("--world")
     a = ap.parse_args()
     params, isaac = Params.load(), isaac_path()
+    check_args(params, a.robot, a.world)
     check_images()
     if Session.running() is not None:
         raise SystemExit("a simulation is already running: stop it first (Ctrl+C in its terminal)")
-    cell = pick_cell(params, a.robot, a.world, "load a robot and a world", set())
-    if cell is None:
+    choice = Choice("", "", a.robot, a.world) if a.robot else Manager(params.robots, list(params.worlds)).run()
+    if choice is None:
+        return
+    cell = params.cell(choice.robot, choice.world)
+    if not is_ready(cell):
         raise SystemExit(1)
     log_dir = logs_dir() / f"sim__{cell.world}__{cell.robot}__{dt.datetime.now():%Y%m%d-%H%M%S}"
     log(f"logs: {log_dir}")
@@ -113,30 +99,48 @@ def sim_main() -> None:
 def eval_main() -> None:
     """`pixi run eval`."""
     ap = argparse.ArgumentParser(prog="pixi run eval", description="Run an experiment.")
-    ap.add_argument("--user", help="evaluator name (default: ask)")
-    ap.add_argument("--experiment", choices=list(EXPERIMENTS), default=Laps.name)
+    ap.add_argument("--user", help="evaluator name (default: the saved one; asked the first time)")
+    ap.add_argument("--experiment", choices=list(EXPERIMENTS))
     ap.add_argument("--robot")
     ap.add_argument("--world")
     ap.add_argument("--bag", choices=["lite", "full"], help="bag profile for this session (default: bag.profile in params)")
     a = ap.parse_args()
-    params, experiment = Params.load(), EXPERIMENTS[a.experiment]
-    running = Session.running()
+    params = Params.load()
+    check_args(params, a.robot, a.world)
+    running, cell = Session.running(), (a.robot, a.world) if a.robot else None
     if running is not None:
         if running["owner"] != "sim":
             raise SystemExit("another `pixi run eval` is running: wait for it or stop it first")
-        cell = Cell(**running["cell"])
-        if (a.robot or cell.robot, a.world or cell.world) != (cell.robot, cell.world):
-            raise SystemExit(f"the running simulation has {cell.robot} in {cell.world}. Stop it (Ctrl+C in its terminal) "
-                             "to use another robot or world.")
-        log(f"using the running simulation: {cell.robot} in {cell.world}")
-        experiment(params, cell, ask_name(a.user), bag_profile=a.bag).run(isaac_path=None)
-        return
-    user, isaac = ask_name(a.user), isaac_path()
-    check_images()
+        open_cell = Cell(**running["cell"])
+        if cell not in (None, (open_cell.robot, open_cell.world)):
+            raise SystemExit(f"the running simulation has {open_cell.robot} in {open_cell.world}. Stop it (Ctrl+C in its "
+                             "terminal) to use another robot or world.")
+        cell = (open_cell.robot, open_cell.world)
+    else:
+        isaac = isaac_path()
+        check_images()
     while True:
-        cell = pick_cell(params, a.robot, a.world, user, records.completed_cells(slug(user), a.experiment))
-        if cell is not None:
-            experiment(params, cell, user, bag_profile=a.bag).run(isaac)
-        if a.robot and a.world:
+        saved = read_env().get("EVALUATOR_NAME", "")
+        user = a.user or saved
+        if user and cell and (a.experiment or a.robot):             # nothing left to ask
+            choice = Choice(user, a.experiment or PopulateHistory.name, *cell)
+        else:
+            choice = Manager(params.robots, list(params.worlds), user,
+                             {e.name: (e.title, e.description) for e in EXPERIMENTS.values()},
+                             lambda name, experiment: records.completed_cells(slug(name), experiment),
+                             a.experiment or "", cell).run()
+            if choice is None:
+                return
+        if choice.user not in (saved, a.user):
+            write_env({"EVALUATOR_NAME": choice.user})
+        experiment = EXPERIMENTS[choice.experiment]
+        if running is not None:
+            log(f"{experiment.title}: using the running simulation ({open_cell.robot} in {open_cell.world})")
+            experiment(params, open_cell, choice.user, bag_profile=a.bag).run(isaac_path=None)
             return
-        input("Press Enter to go back to the grid ... ")
+        todo = params.cell(choice.robot, choice.world)
+        if is_ready(todo):
+            experiment(params, todo, choice.user, bag_profile=a.bag).run(isaac)
+        if cell:
+            return
+        input("Press Enter to go back to the experiments ... ")

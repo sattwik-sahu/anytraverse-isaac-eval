@@ -1,4 +1,4 @@
-"""The laps experiment: start -> goal, N times. How many operator calls does AnyTraverse's memory save?
+"""Populate History and Re-run: start -> goal, N times. How many operator calls does AnyTraverse's memory save?
 
 A lap: wait prestart_wait_s, NavigateToPose(goal), monitor (goal reached / timeout / stuck / flipped), then
 cancel, stop, teleport to start, clear both costmaps. AnyTraverse is never restarted between laps, so its scene history
@@ -36,10 +36,13 @@ class Lap:
     teleop_time_s: float = 0.0
 
 
-class Laps(Experiment):
+class PopulateHistory(Experiment):
     """`protocol.laps` laps of one grid cell."""
 
-    name = "laps"
+    name = "populate_history"
+    title = "Populate History and Re-run"
+    description = ("Drive the same route twice. Lap 1 fills AnyTraverse's memory with your answers; "
+                   "lap 2 shows how many operator calls that memory saves.")
 
     def run_trials(self) -> None:
         self.goal = self.session.world.point(self.cell.goal)
