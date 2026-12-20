@@ -1,0 +1,79 @@
+{
+  "users": [
+    "test-run"
+  ],
+  "runs": [
+    {
+      "run_id": "test-run__w1_subtropical_wet__husky__20261213-162502",
+      "user": "test-run",
+      "robot": "husky",
+      "world": "w1_subtropical_wet",
+      "experiment": "populate_history",
+      "status": "aborted",
+      "laps": [],
+      "hoc_requests": []
+    },
+    {
+      "run_id": "test-run__w1_subtropical_wet__husky__20261213-163047",
+      "user": "test-run",
+      "robot": "husky",
+      "world": "w1_subtropical_wet",
+      "experiment": "populate_history",
+      "status": "aborted",
+      "laps": [],
+      "hoc_requests": []
+    },
+    {
+      "run_id": "test-run__w2_woodland_dry__husky__20261219-201639",
+      "user": "test-run",
+      "robot": "husky",
+      "world": "w2_woodland_dry",
+      "experiment": "populate_history",
+      "status": "aborted",
+      "laps": [
+        "aborted"
+      ],
+      "hoc_requests": [
+        0
+      ]
+    },
+    {
+      "run_id": "test-run__w2_woodland_dry__spot__20261219-203327",
+      "user": "test-run",
+      "robot": "spot",
+      "world": "w2_woodland_dry",
+      "experiment": "populate_history",
+      "status": "aborted",
+      "laps": [
+        "aborted"
+      ],
+      "hoc_requests": [
+        0
+      ]
+    },
+    {
+      "run_id": "test-run__w3_foothills_morning__husky__20261219-201537",
+      "user": "test-run",
+      "robot": "husky",
+      "world": "w3_foothills_morning",
+      "experiment": "populate_history",
+      "status": "aborted",
+      "laps": [],
+      "hoc_requests": []
+    },
+    {
+      "run_id": "test-run__w3_foothills_morning__warthog__20261219-202351",
+      "user": "test-run",
+      "robot": "warthog",
+      "world": "w3_foothills_morning",
+      "experiment": "populate_history",
+      "status": "aborted",
+      "laps": [
+        "aborted"
+      ],
+      "hoc_requests": [
+        0
+      ]
+    }
+  ]
+}

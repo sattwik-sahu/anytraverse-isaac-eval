@@ -1,0 +1,66 @@
+{
+  "run_id": "test-run__w2_woodland_dry__husky__20261219-201639",
+  "user": {
+    "name": "test-run",
+    "slug": "test-run"
+  },
+  "robot": "husky",
+  "world": "w2_woodland_dry",
+  "start": {
+    "name": "s1",
+    "x": -44.0,
+    "y": -43.0,
+    "z": 0.867,
+    "yaw": 0.0
+  },
+  "goal": {
+    "name": "g1",
+    "x": 37.0,
+    "y": 42.5,
+    "z": -0.233,
+    "yaw": 0.0
+  },
+  "init_prompt": "dry grass: 1; dirt: 1; gravel: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1",
+  "status": "aborted",
+  "error": "interrupted by the evaluator (Ctrl+C)",
+  "started_at": "2026-12-19T20:16:39+05:30",
+  "finished_at": "2026-12-19T20:22:42+05:30",
+  "protocol": {
+    "laps": 2,
+    "prestart_wait_s": 10,
+    "lap_timeout_s": 900,
+    "goal_tolerance_m": 1.5,
+    "stuck_timeout_s": 180,
+    "stuck_radius_m": 0.5,
+    "flip_angle_deg": 60
+  },
+  "sim": {
+    "physics_hz": 60,
+    "render_hz": 20,
+    "follow_cam_res": "640x480"
+  },
+  "laps": [
+    {
+      "index": 1,
+      "result": "aborted",
+      "sim_time_s": 0.0,
+      "wall_time_s": 0.0,
+      "path_length_m": 18.552480973620558,
+      "final_goal_dist_m": NaN,
+      "hoc_requests": 0,
+      "human_calls": [],
+      "nav2_goal_retries": 36
+    }
+  ],
+  "bag": {
+    "dir": "data/bags/test-run__w2_woodland_dry__husky__20261219-201639",
+    "profile": "lite",
+    "size_mb": 1257.9
+  },
+  "versions": {
+    "isaaclab_experiments": "9276799",
+    "anytraverse-ros-containerized": "9800008",
+    "anytraverse_ros": "14ccc79",
+    "semantic_segmentation_layer": "e68264a"
+  }
+}
