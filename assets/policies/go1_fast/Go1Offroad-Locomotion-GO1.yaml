@@ -174,8 +174,8 @@ models:
       isaaclab_connection: write:robot:write_joint_damping_to_sim_index
     parameters:
       model_path: Go1Offroad-Locomotion-GO1.onnx
-      md5sum: c3dee1b87555fdc6863059e6153c858a
-      sha256sum: 38b84244409076e67db77006a0eba112b83cc96aa668ebe4b903f13669f54ab7
+      md5sum: 0fa6876b2e1cd52d04d933371f1ecd53
+      sha256sum: 0e97fa4e4c3ec123d1d4473afd8675f91a6bfe495664c3a2dc28f0070a675da3
       backend: onnx
       warp_segments: 0
       opset_version: 20
