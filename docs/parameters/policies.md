@@ -30,12 +30,12 @@ harder than the worlds here:
 
 | | Go1 | Go2 |
 |---|---|---|
-| commands up to 1 m/s | 0.9 % | 0.7 % |
-| commands of 1.5–2 m/s, all ground | 9.1 % | 11.4 % |
+| commands up to 1 m/s | 0.3 % | 0.7 % |
+| commands of 1.5–2 m/s, all ground | 5.6 % | 11.4 % |
 | commands of 1.5–2 m/s, the easiest third | 0.0 % | 0.2 % |
 
 !!! warning "Full speed is for easy ground"
-    At 1.5–2 m/s on the hardest training ground (level 9 of 9), about every third robot falls. Lower `vx_max` in
+    At 1.5–2 m/s on the hardest training ground (level 9 of 9), every third to fourth robot falls. Lower `vx_max` in
     [specs.yaml](robots.md) if a dog falls in your world.
 
 They run like the policies below.
