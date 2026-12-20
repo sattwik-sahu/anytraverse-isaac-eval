@@ -104,8 +104,10 @@ def nav2_params(base: dict, robot: str, meta: dict, nav: dict) -> dict:
     # backs out of places it can't turn in (the camera looks forward)
     g.update(motion_model_for_search="REEDS_SHEPP", reverse_penalty=REVERSE_PENALTY, change_penalty=0.2)
 
+    # MPPI must not look beyond its costmap: half the window = the way covered within the horizon, plus 2 m
+    local_size = max(20, 2 * math.ceil(vx * horizon + 2.0))
     for name, frame, rolling, size in (("global_costmap", "map", False, WORLD_SIZE_M),
-                                       ("local_costmap", "odom", True, 20)):
+                                       ("local_costmap", "odom", True, local_size)):
         cm = p[name][name]["ros__parameters"]
         cm.update({"global_frame": frame, "rolling_window": rolling, "width": size, "height": size,
                    "origin_x": -size / 2, "origin_y": -size / 2, "footprint": footprint})

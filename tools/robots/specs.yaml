@@ -18,20 +18,20 @@ robots:
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/a200/a200.urdf.xacro], macro: a200}
     max_speed: 1.0
     lidar: {x_m: -0.1, mast_m: 0.12}
-    nav: {vx_max: 1.0, wz_max: 1.5, turning_radius: 0.5}
+    nav: {vx_max: 0.8, wz_max: 1.5, turning_radius: 0.5}   # 80 % of the A200's 1.0 m/s
   warthog:
     kind: wheeled
     xacro: {package: clearpath_platform_description, includes: [urdf/common.urdf.xacro, urdf/w200/w200.urdf.xacro], macro: w200}
     max_speed: 4.0
     lidar: {x_m: 0.0, mast_m: 0.15}
-    nav: {vx_max: 2.0, wz_max: 1.5, turning_radius: 1.0}
+    nav: {vx_max: 4.0, wz_max: 1.5, turning_radius: 1.0}   # 80 % of 5 m/s (18 km/h)
   scout_v2:             # AgileX Scout 2.0 (outdoor skid-steer, 0.93 x 0.70 m, 1.5 m/s)
     kind: wheeled
     urdf: {file: scout/scout_description/urdf/scout_v2.xacro, package: scout_description, package_dir: scout/scout_description,
            source: "https://github.com/agilexrobotics/ugv_gazebo_sim (humble)"}
     max_speed: 1.5
     lidar: {x_m: -0.1, mast_m: 0.08}
-    nav: {vx_max: 1.5, wz_max: 1.5, turning_radius: 0.5}
+    nav: {vx_max: 1.2, wz_max: 1.5, turning_radius: 0.5}   # 80 % of 1.5 m/s
   go1:                  # Unitree Go1, the URDF its policy was trained on (Unitree's masses and limits)
     kind: legged
     urdf: {file: assets_src/robots/go1/urdf/go1.urdf, package: go1_description, package_dir: assets_src/robots/go1,
