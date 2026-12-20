@@ -4,13 +4,31 @@
 pixi run eval
 ```
 
-## 1. The grid
+One command does it all: it loads the robot and the world, runs the laps, saves the data and cleans up.
 
-Robots × worlds. **Green ■** = you completed it, **□** = not yet. Each evaluator has their own grid.
+!!! tip "Several runs with the same robot and world?"
+    Keep them open and skip the loading. Terminal 1: `pixi run sim`. Terminal 2: `pixi run eval`, as often as you like.
+    ++ctrl+c++ in terminal 1 closes the simulation. [Details](../parameters/cli.md#pixi-run-sim)
+
+## 1. The experiment manager
+
+**The first time, enter your name.** It goes into your bags and run records.
+
+![Name](../assets/tui/name.svg)
+
+**Choose an experiment** with ++up++ ++down++ ++enter++ or the mouse. Press ++u++ to change the name.
+
+![Experiments](../assets/tui/experiments.svg)
+
+| Experiment | What it does |
+|---|---|
+| **Populate History and Re-run** | Drives the same route twice. Lap 1 fills AnyTraverse's memory with your answers; lap 2 shows how many operator calls that memory saves. |
+
+**Choose a robot and a world.** Green ■ = you completed it, □ = not yet.
 
 ![Experiment grid](../assets/tui/grid.svg)
 
-Click a cell, then ++y++ to start, ++n++ / ++esc++ to cancel, ++q++ to quit.
+Click a cell, then ++y++ to start, ++n++ to cancel, ++esc++ to go back.
 
 ![A cell selected](../assets/tui/grid-confirm.svg)
 
@@ -39,7 +57,7 @@ The terminal prints three things, then waits for ++enter++:
 ```text
  Open Foxglove  (https://app.foxglove.dev or the desktop app)
    1. Open connection -> Foxglove WebSocket -> ws://localhost:8765
-   2. Layout -> Import from file:  /…/config/sim/<robot>/foxglove_layout.json
+   2. Layout -> Import from file:  /…/config/sim/<robot>/anytraverse_<robot>.json
    3. Once only: install the HOC panel extension (drag & drop / double-click):  /…/foxglove/anytraverse-hoc-panel.foxe
 ```
 
@@ -69,7 +87,7 @@ Press ++enter++: recording starts. Then, for each lap (`protocol.laps`, default 
    its history**.
 
 !!! info "Times are sim time"
-    A slower machine gets the same budget. The dogs (physics at 500 / 200 Hz) run slower than real time.
+    A slower machine gets the same budget. On an RTX A4500 all robots run at about real time.
 
 ## 5. The end
 
@@ -78,7 +96,7 @@ recording -> data/bags/<you>__<world>__<robot>__<time>
 metadata -> data/runs/<you>__<world>__<robot>__<time>.json; bag -> data/bags/<…>
 ```
 
-Then everything shuts down and the cell turns green (if all laps ran). ++ctrl+c++ also shuts down cleanly and
+Then everything shuts down (a sim opened with `pixi run sim` stays open) and the cell turns green if all laps ran. ++ctrl+c++ also shuts down cleanly and
 saves the record as `aborted`.
 
 Next: [Send your results](send-results.md).

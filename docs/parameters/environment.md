@@ -2,7 +2,7 @@
 
 ## `.env` (per evaluator, gitignored)
 
-Written by `pixi run eval` on the first run. Edit it by hand to change a value.
+Written by `pixi run eval` (or `sim`) on the first run. Edit it by hand to change a value.
 
 ```bash title=".env"
 # local, gitignored: written by `pixi run eval`
@@ -12,7 +12,7 @@ ISAACSIM_PATH="/home/ada/isaacsim"
 
 | Key | Meaning |
 |---|---|
-| `EVALUATOR_NAME` | Your name as it appears in run records (`user`). Its slug (`ada-lovelace`) starts every run id and bag name, and decides which grid cells are yours. |
+| `EVALUATOR_NAME` | Your name, asked the first time (change it with ++u++ in the experiment manager). As it appears in run records (`user`). Its slug (`ada-lovelace`) starts every run id and bag name, and decides which grid cells are yours. |
 | `ISAACSIM_PATH` | Folder of the standalone Isaac Sim 6.2.0 (contains `python.sh`). Default `~/isaacsim`. |
 
 !!! warning "Changing your name"
@@ -27,7 +27,7 @@ ISAACSIM_PATH="/home/ada/isaacsim"
 | `OFFLINE` | `0` | `1` makes AnyTraverse use only cached model weights (no internet). The cache must already be filled. |
 | `RMW_IMPLEMENTATION` | `rmw_zenoh_cpp` (pixi) | Don't change: everything talks through the Zenoh router on `tcp/127.0.0.1:7447`. |
 
-## Set by the orchestrator for `docker/compose.sim.yaml`
+## Set by `pixi run sim` / `eval` for `docker/compose.sim.yaml`
 
 You never set these yourself. They're listed so the compose file can be read and debugged.
 

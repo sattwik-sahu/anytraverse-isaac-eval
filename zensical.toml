@@ -12,6 +12,7 @@ nav = [
   { "Get started" = [
       { "Setup" = "getting-started/setup.md" },
       { "Quick start" = "getting-started/quickstart.md" },
+      { "MOON Lab members" = "getting-started/moon-lab.md" },
   ] },
   { "Tutorials" = [
       { "Run an evaluation" = "tutorials/run-an-evaluation.md" },
@@ -20,6 +21,7 @@ nav = [
       { "Record a video (full bag)" = "tutorials/full-bag.md" },
       { "Send your results" = "tutorials/send-results.md" },
       { "Add a robot or a world" = "tutorials/add-robot-or-world.md" },
+      { "Add an experiment" = "tutorials/add-experiment.md" },
   ] },
   { "Parameters" = [
       { "Overview" = "parameters/index.md" },

@@ -30,6 +30,14 @@
 ??? failure "`pixi run build` fails"
     Usually a stale build after pulling: `rm -rf ros2_ws/build ros2_ws/install` and run `pixi run build` again.
 
+## Starting
+
+??? failure "`a simulation is already running` / `another pixi run eval is running`"
+    Only one at a time. Stop the other one with ++ctrl+c++ in its terminal. A crashed one releases itself.
+
+??? failure "`the running simulation has … in …`"
+    `eval` uses the sim you opened with `pixi run sim`. For another robot or world, stop that sim first.
+
 ## When picking a cell
 
 ??? failure "`cannot run: world … not downloaded`"
@@ -80,8 +88,8 @@
     was raised (the region of interest saw known terrain). That's a real result. Note it, don't drive the robot.
 
 ??? failure "Sim is very slow"
-    Legged robots run physics at their policy's rate (Spot 500 Hz, Go2 200 Hz), so they run slower than real time.
-    Timeouts use sim time, so results stay valid. For wheeled robots, lower `sim.render_hz`
+    All robots run at about real time on an RTX A4500. `data/logs/<run>/isaac.log` shows the frame rate (target 20).
+    Timeouts use sim time, so results stay valid on a slower machine. To speed it up, lower `sim.render_hz`
     ([Experiment](parameters/experiment.md#sim)).
 
 ## After a crash

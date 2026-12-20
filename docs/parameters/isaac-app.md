@@ -1,6 +1,6 @@
 # Isaac Sim app: `isaac/eval_app.py`
 
-The headless Isaac Sim 6.2 app. The orchestrator starts it through `tools/run_isaac.sh` with values from
+The headless Isaac Sim 6.2 app. `pixi run sim` / `eval` start it through `tools/run_isaac.sh` with values from
 [`sim:`](experiment.md#sim) and then drives it over ROS 2. You only start it by hand for debugging.
 
 ```bash

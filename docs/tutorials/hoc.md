@@ -35,8 +35,20 @@ ok                          # (OK button) current preferences are right
 !!! tip "Answer the same way every time"
     The study compares HOC counts. Same situation, same wording; no hints you wouldn't give a real robot.
 
-!!! warning "Don't drive the robot yourself"
-    The layout's teleop panel is for debugging; using it invalidates the lap.
+## Take over by hand
+
+Prompts first. If the robot still heads for danger (a ditch, a drop) or stays stopped after your answers, drive it
+yourself with the layout's **Teleop** panel:
+
+1. **Hold** a button. Your command overrules AnyTraverse and Nav2, also during an operator call.
+2. Drive to a safe spot that points the robot past the danger.
+3. Let go. After 1 s without a command the robot drives on by itself.
+
+Keep it short. The run record counts every takeover and its duration (`teleop_takeovers`, `teleop_time_s`).
+
+!!! warning "Ditches look smaller than they are"
+    The camera and lidar see a ditch's far wall; its near edge is hidden. The costmap then puts the ditch too far away
+    and too narrow. Take over early.
 
 ## Why lap 2 should ask less
 

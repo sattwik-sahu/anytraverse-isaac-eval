@@ -6,7 +6,7 @@ the simulation rates and what goes into the bag.
 ## `robots`
 
 ```yaml
-robots: [husky, warthog, scout_v2, spot, go2]
+robots: [husky, warthog, scout_v2, go1, go2]
 ```
 
 | Key | Type | Meaning |
@@ -19,7 +19,6 @@ robots: [husky, warthog, scout_v2, spot, go2]
 worlds:
   w5_scrubland_windy:
     pair: [s1, g1]
-    init_prompt: "dirt: 1; gravel: 1; sand: 1; bush: -1; tree: -1; boulder: -1; rock: -1"
 ```
 
 Grid columns, in this order. One entry per world folder in `assets/worlds/`.
@@ -27,7 +26,7 @@ Grid columns, in this order. One entry per world folder in `assets/worlds/`.
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `pair` | `[start, goal]` | required | Spawn and goal point names from `assets/worlds/<world>/nav/experiments.yaml` (`s1`…`s8`, `g1`…`g8`). The robot starts at `start`, facing the yaw stored there. |
-| `init_prompt` | string | global `init_prompt` | AnyTraverse's starting preferences in this world. See [Change the prompts](../tutorials/prompts.md). |
+| `init_prompt` | string | global `init_prompt` | Optional: other starting preferences in this world only. See [Change the prompts](../tutorials/prompts.md). |
 
 !!! info "One pair per world"
     Each world runs one start→goal pair, so all robots and evaluators drive the same route. To compare another
@@ -37,7 +36,7 @@ Grid columns, in this order. One entry per world folder in `assets/worlds/`.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `init_prompt` | string `"<what>: <weight>; …"` | Fallback prompt for worlds without their own `init_prompt`. Weights from -1 (avoid) to 1 (drive on). |
+| `init_prompt` | string `"<what>: <weight>; …"` | Starting preferences in every world; default `"ground: 1"`, because the paper assumes almost no prior knowledge. Weights from -1 (avoid) to 1 (drive on). |
 
 ## `protocol`
 
@@ -63,7 +62,7 @@ Passed to the Isaac Sim app ([details](isaac-app.md)).
 
 | Key | Unit | Default | Meaning |
 |---|---|---|---|
-| `physics_hz` | Hz | `60` | Physics rate for wheeled robots. Legged robots override it with their policy's rate (Spot 500, Go2 200). |
+| `physics_hz` | Hz | `60` | Physics rate for wheeled robots. Legged robots override it with their policy's rate (Go1 and Go2 200). |
 | `render_hz` | Hz | `20` | App frame rate = camera publish rate (onboard + follow camera). Lower = faster sim. |
 | `follow_cam_res` | `WxH` | `640x480` | Follow camera resolution. The onboard camera is set in [specs.yaml](robots.md) (640×480). |
 
@@ -78,9 +77,10 @@ What `ros2 bag record` writes into `data/bags/<run>/` (MCAP, zstd).
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
+| `image_hz` | Hz | `2` | Rate of the `/bag/…` image copies. |
 | `profile` | `lite` \| `full` | `lite` | `lite` records `topics`; `full` records `topics` + `full_topics`. Override per session with `--bag full`. |
 | `topics` | list | see file | Always recorded. `{robot}` is replaced by the robot name. |
-| `full_topics` | list | lidar points, global costmap | Added with `profile: full`. |
+| `full_topics` | list | cameras and maps at full rate, lidar points, global costmap | Added with `profile: full`. |
 
 Default `topics`:
 
@@ -88,10 +88,10 @@ Default `topics`:
 |---|---|
 | `/clock`, `/tf`, `/tf_static`, `/odom` | time, transforms, ground-truth odometry |
 | `/{robot}/robot_description`, `/{robot}/joint_states` | robot model and joint angles (3D view) |
-| `/{robot}/cmd_vel` | velocity sent to the robot (after AnyTraverse's gating) |
-| `/{robot}/camera/camera_info`, `/{robot}/camera/image_raw/compressed` | onboard camera (JPEG) |
-| `/{robot}/follow_cam/image_raw/compressed` | follow camera (JPEG) |
-| `/trav_map/compressed`, `/unc_map/compressed` | AnyTraverse traversability and uncertainty maps (PNG) |
+| `/{robot}/cmd_vel` | velocity sent to the robot (the `twist_mux` winner) |
+| `/{robot}/cmd_vel_teleop`, `/{robot}/cmd_vel_auto` | the operator's teleop; AnyTraverse + Nav2 after gating |
+| `/{robot}/camera/camera_info`, `/bag/camera/compressed` | onboard camera, 2 Hz |
+| `/bag/trav_map/compressed`, `/bag/unc_map/compressed` | AnyTraverse traversability and uncertainty maps, 2 Hz |
 | `/state` | AnyTraverse state (`hoc_req`, traversal state) |
 | `/cmd_vel`, `/plan`, `/local_costmap/costmap` | Nav2 output, global plan, local costmap |
 | `/eval/events` | lap start/end events from the orchestrator (JSON strings) |

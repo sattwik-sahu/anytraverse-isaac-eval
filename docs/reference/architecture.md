@@ -3,21 +3,25 @@
 ```mermaid
 flowchart LR
   subgraph host["Host (pixi)"]
-    ORCH["pixi run eval<br/>orchestrator + TUI"]
+    ORCH["pixi run eval<br/>experiment: laps, bag, record"]
+    SES["pixi run sim<br/>session: loads and stops everything"]
     ISAAC["Isaac Sim 6.2<br/>isaac/eval_app.py (headless)"]
     ZEN["rmw_zenohd :7447"]
     BAG["ros2 bag record"]
     HELP["robot_state_publisher<br/>map→odom, image compression"]
+    MUX["twist_mux<br/>teleop > autonomy"]
   end
   subgraph docker["Docker (compose.sim.yaml)"]
     AT["AnyTraverse<br/>+ vel_gating"]
     NAV["Nav2<br/>MPPI + Smac + semantic layer"]
     FOX["Foxglove bridge :8765"]
   end
+  SES -. "starts" .-> ISAAC & docker
   UI["Foxglove app<br/>HOC panel"]
   ISAAC -- "camera, lidar, odom, tf, clock" --> ZEN
   ZEN <--> AT & NAV & FOX & ORCH & BAG & HELP
-  NAV -- "/cmd_vel" --> AT -- "/&lt;robot&gt;/cmd_vel" --> ISAAC
+  NAV -- "/cmd_vel" --> AT -- "/&lt;robot&gt;/cmd_vel_auto" --> MUX -- "/&lt;robot&gt;/cmd_vel" --> ISAAC
+  FOX -- "/&lt;robot&gt;/cmd_vel_teleop" --> MUX
   AT -- "/trav_map" --> NAV
   FOX <--> UI
   UI -- "/human_call" --> AT
@@ -27,11 +31,13 @@ flowchart LR
 
 | Part | Runs | Role |
 |---|---|---|
-| Orchestrator (`ros2_ws/src/anytraverse_sim_eval`) | host | grid, bring-up, Nav2 goals, lap logic, teleports, costmap clears, records, teardown |
+| Session (`anytraverse_sim_eval/session.py`) | host | loads robot + world, starts and stops all the parts below; kept open by `pixi run sim`, or opened by `pixi run eval` for one run |
+| Experiment (`experiment.py`, `populate_history.py`) | host | Nav2 goals, lap logic, teleports, costmap clears, bag, run record ([add your own](../tutorials/add-experiment.md)) |
 | Isaac Sim app (`isaac/`) | host | world, robot, cameras, lidar, locomotion policies, `/eval/reset_robot` |
 | Zenoh router | host | ROS 2 middleware (`rmw_zenoh_cpp`) for everything, host and containers |
 | AnyTraverse | container | traversability from the camera + prompts, HOC requests, history, speed gating |
 | Nav2 | container | global plan (Smac Hybrid-A*), local control (MPPI), costmaps with the semantic layer |
+| `twist_mux` | host | the operator's teleop (priority 100) wins over AnyTraverse + Nav2 (10); autonomy returns 1 s after the last teleop command |
 | Foxglove bridge | container | WebSocket for the Foxglove app; serves robot meshes |
 
 ## Frames
