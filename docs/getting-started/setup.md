@@ -14,10 +14,6 @@
     Add yourself to the `docker` group: `sudo usermod -aG docker $USER`, log out and in, then check
     `docker run --rm hello-world`.
 
-!!! note "The 34 GB Isaac Lab image is not needed"
-    It is only for retraining the Go2 policy ([Locomotion policies](../parameters/policies.md#retrain-or-fine-tune)).
-    `pixi run build` never builds it.
-
 ## 1. Isaac Sim 6.2.0
 
 Unpack NVIDIA's **standalone** Isaac Sim 6.2.0 for Linux to `~/isaacsim` (anywhere else: `pixi run eval` asks

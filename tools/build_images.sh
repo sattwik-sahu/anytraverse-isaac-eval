@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # `pixi run build` (second half): build the docker images (AnyTraverse, Nav2, Foxglove bridge) that are missing or
 # whose sources in the containers submodule changed since they were built. `pixi run build-images --force` builds all
-# three (e.g. with uncommitted changes). The Isaac Lab training image is NOT built here (training/go2_rough).
+# three (e.g. with uncommitted changes).
 set -euo pipefail
 cd "${PIXI_PROJECT_ROOT}"
 repo=external/anytraverse-ros-containerized

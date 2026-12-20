@@ -43,7 +43,6 @@ import isaacsim.core.experimental.utils.app as app_utils  # noqa: E402
 app_utils.enable_extension("isaacsim.pip.onnx")
 from isaacsim.core.rendering_manager import RenderingManager  # noqa: E402
 from isaacsim.core.simulation_manager import IsaacEvents, SimulationManager  # noqa: E402
-from isaacsim.robot.policy.examples import PolicyArtifact, RobotPolicyRunner, get_go2_spec  # noqa: E402
 from PIL import Image, ImageEnhance  # noqa: E402
 from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics  # noqa: E402
 
@@ -56,15 +55,6 @@ LINEUP = [("warthog", 0.0, 4.1), ("husky", -2.0, 3.0), ("scout_v2", 2.05, 3.0), 
 CAM_HEIGHT, FOCAL_MM, APERTURE_MM = 0.22, 18.0, 36.0
 LOOK_HEIGHT = 0.85                     # m above the ground at the group centre
 CAM_DEPTH = 3.8                         # m from the group centre to the camera
-
-
-def go2_spec():
-    """Same spec as isaac/quadruped_controller.py, without its ROS import."""
-    d = REPO / "assets" / "policies" / "go2_offroad"
-    sha = (REPO / "isaac" / "quadruped_controller.py").read_text().split('GO2_OFFROAD_SHA256 = "')[1].split('"')[0]
-    art = PolicyArtifact.from_files(str(d / "policy.pt"), str(d / "env.yaml"), str(d / "IO_descriptors.yaml"),
-                                    model_sha256=sha)
-    return get_go2_spec(name="go2_offroad_blind", engines={"physx": art})
 
 
 import yaml  # noqa: E402
@@ -108,10 +98,7 @@ for name, right, depth in LINEUP:
     if robot.meta.get("kind") == "legged":
         q = yaw_quat(yaw)
         pose = {"position": [x, y, z], "orientation": [q.GetReal(), *q.GetImaginary()]}
-        if name == "go1":
-            runner = LeappRunner(REPO / "assets" / "policies" / SPECS[name]["policy"], path, 200.0, **pose)
-        else:
-            runner = RobotPolicyRunner(go2_spec(), prim_path=path, **pose)
+        runner = LeappRunner(REPO / "assets" / "policies" / SPECS[name]["policy"], path, 200.0, **pose)
         runner.spawn()
         runners.append([runner, round(PHYSICS_HZ * runner.physics_dt), False])
     print(f"[hero] {name} at ({x:.1f}, {y:.1f}, {z:.2f})", flush=True)
@@ -130,7 +117,7 @@ def on_physics(_dt: float, _ctx: object) -> None:
         runner, every, started = r
         if tick % every:
             continue
-        if runner.articulation is None and isinstance(runner, LeappRunner):
+        if runner.articulation is None:
             runner.connect()
         if runner.articulation is None or not runner.articulation.is_physics_tensor_entity_valid():
             continue

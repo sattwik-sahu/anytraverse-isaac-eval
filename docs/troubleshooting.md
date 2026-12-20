@@ -16,8 +16,8 @@
     `docker run --rm --gpus all ubuntu nvidia-smi`.
 
 ??? failure "Image build fails or takes forever"
-    `pixi run build` builds three images (~14 GB: AnyTraverse 9, Nav2 4, Foxglove 1; the 34 GB Isaac Lab image
-    is training-only). It needs internet and disk space where Docker keeps its data; run it again after a failure.
+    `pixi run build` builds three images (~14 GB: AnyTraverse 9, Nav2 4,
+    Foxglove 1). It needs internet and disk space where Docker keeps its data; run it again after a failure.
     If it starts from scratch although you built before, your active buildx builder isn't `default`: the script
     already forces `BUILDX_BUILDER=default`, so check `docker buildx ls`.
 

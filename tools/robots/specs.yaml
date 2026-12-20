@@ -38,7 +38,7 @@ robots:
            source: "go1_offroad training repo (from unitreerobotics/unitree_ros, BSD-3-Clause)"}
     root_link: trunk
     stand_height_m: 0.36     # spawn height of the body (legs bent), the URDF's zero pose has straight legs
-    policy: go1_fast         # blind offroad policy, up to 2 m/s. Others: go1_bare (1 m/s), go1_payload (1 m/s, 0-4 kg)
+    policy: go1_fast         # blind offroad policy, up to 2 m/s (assets/policies/go1_fast)
     max_speed: 2.0
     camera: {inset_m: 0.0, height_m: 0.035}
     lidar: {x_m: -0.05, mast_m: 0.05}
@@ -50,7 +50,7 @@ robots:
     urdf: {file: robots/go2_description/urdf/go2_description.urdf, package: go2_description, package_dir: robots/go2_description,
            source: "https://github.com/unitreerobotics/unitree_ros (BSD-3-Clause), for Foxglove only"}
     root_link: base
-    policy: go2_fast         # blind offroad policy, up to 2 m/s. Other: go2_offroad (1 m/s)
+    policy: go2_fast         # blind offroad policy, up to 2 m/s (assets/policies/go2_fast)
     max_speed: 2.0
     camera: {inset_m: 0.0, height_m: 0.035}
     lidar: {x_m: -0.05, mast_m: 0.05}
