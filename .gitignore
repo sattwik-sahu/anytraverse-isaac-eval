@@ -20,7 +20,6 @@ data/bags/
 data/staging/
 data/logs/
 ucode.elf
-training/go2_rough/logs/
 site/
 # rendered run videos
 data/videos/

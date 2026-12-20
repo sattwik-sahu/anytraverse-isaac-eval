@@ -67,4 +67,4 @@ You need a URDF or xacro with meshes.
 ## A legged robot
 
 Same steps without step 2. Use `kind: legged`, the Isaac asset path in `usd:`, the body link in `base_body:`, and
-a `policy:` that `isaac/quadruped_controller.py` knows (see [Locomotion policies](../parameters/policies.md)).
+a `policy:` folder in `assets/policies/` (see [Locomotion policies](../parameters/policies.md)).
