@@ -1,0 +1,54 @@
+{
+  "run_id": "test-run__w3_foothills_morning__husky__20261219-201537",
+  "user": {
+    "name": "test-run",
+    "slug": "test-run"
+  },
+  "robot": "husky",
+  "world": "w3_foothills_morning",
+  "start": {
+    "name": "s1",
+    "x": -40.0,
+    "y": -44.0,
+    "z": 0.05,
+    "yaw": 0.6754424205218056
+  },
+  "goal": {
+    "name": "g1",
+    "x": 40.0,
+    "y": 37.5,
+    "z": 0.495,
+    "yaw": 0.0
+  },
+  "init_prompt": "grass: 1; dirt: 1; gravel: 1; tree: -1; boulder: -1; rock: -1; log: -1; water: -1",
+  "status": "aborted",
+  "error": "interrupted by the evaluator (Ctrl+C)",
+  "started_at": "2026-12-19T20:15:37+05:30",
+  "finished_at": "2026-12-19T20:16:25+05:30",
+  "protocol": {
+    "laps": 2,
+    "prestart_wait_s": 10,
+    "lap_timeout_s": 900,
+    "goal_tolerance_m": 1.5,
+    "stuck_timeout_s": 180,
+    "stuck_radius_m": 0.5,
+    "flip_angle_deg": 60
+  },
+  "sim": {
+    "physics_hz": 60,
+    "render_hz": 20,
+    "follow_cam_res": "640x480"
+  },
+  "laps": [],
+  "bag": {
+    "dir": "data/bags/test-run__w3_foothills_morning__husky__20261219-201537",
+    "profile": "lite",
+    "size_mb": 0.0
+  },
+  "versions": {
+    "isaaclab_experiments": "9276799",
+    "anytraverse-ros-containerized": "9800008",
+    "anytraverse_ros": "14ccc79",
+    "semantic_segmentation_layer": "e68264a"
+  }
+}
