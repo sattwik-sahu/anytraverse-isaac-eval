@@ -1,135 +1,141 @@
 #usda 1.0
 (
-    defaultPrim = "spot"
+    defaultPrim = "go1"
     kilogramsPerUnit = 1
     metersPerUnit = 1
     upAxis = "Z"
 )
 
-def Xform "spot" (
+def Xform "go1" (
     customData = {
         dictionary anytraverse = {
             dictionary robot = {
-                string articulation = "/spot"
+                string articulation = "/go1/Geometry/base_link"
                 string base_frame = "base_link"
                 string kind = "legged"
-                double max_speed = 1.5
-                string name = "spot"
-                string namespace = "spot"
-                string policy = "spot"
+                double max_speed = 1
+                string name = "go1"
+                string namespace = "go1"
+                string policy = "go1_bare"
                 double track = 0
                 double wheel_radius = 0
             }
         }
     }
-    prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Robots/BostonDynamics/spot/spot.usd@
+    prepend references = @go1_base/go1_base.usda@
+    variants = {
+        string Physics = "physx"
+    }
 )
 {
-    over "body"
+    over "Geometry"
     {
-        def Xform "camera_link"
+        over "base_link"
         {
-            quatd xformOp:orient = (0.9961946980917455, 0, 0.08715574274765817, 0)
-            double3 xformOp:translate = (0.44402939081192017, 0, 0.12991891413927079)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-            def Xform "camera_optical_frame"
+            def Xform "camera_link"
             {
-                quatd xformOp:orient = (0.4999999999999999, -0.5000000000000001, 0.5000000000000001, -0.5000000000000001)
-                double3 xformOp:translate = (0, 0, 0)
+                quatd xformOp:orient = (0.9961946980917455, 0, 0.08715574274765817, 0)
+                double3 xformOp:translate = (0.2992590997000824, 0, 0.10634293764829636)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
-                def Camera "sensor"
+                def Xform "camera_optical_frame"
                 {
-                    float2 clippingRange = (0.05, 150)
-                    float focalLength = 9.60086
-                    float horizontalAperture = 20.955
-                    float verticalAperture = 15.71625
-                    quatd xformOp:orient = (0, 1, 0, 0)
-                    uniform token[] xformOpOrder = ["xformOp:orient"]
-                }
-            }
+                    quatd xformOp:orient = (0.4999999999999999, -0.5000000000000001, 0.5000000000000001, -0.5000000000000001)
+                    double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
-            def Xform "camera_body"
-            {
-                quatd xformOp:orient = (0.7071067811865476, 0, 0, 0.7071067811865475)
-                double3 xformOp:translate = (-0.0151, -0.04464, 0.0069)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-
-                def Xform "oak_d_pro_w" (
-                    prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Sensors/Luxonis/OAK-D_Pro_W_PoE/oak_d_pro_w_poe.usd@
-                )
-                {
-                    over "OAK_D_Pro_W_PoE"
+                    def Camera "sensor"
                     {
-                        over "Camera_pseudo_depth" (
-                            active = false
-                        )
-                        {
-                        }
+                        float2 clippingRange = (0.05, 150)
+                        float focalLength = 9.60086
+                        float horizontalAperture = 20.955
+                        float verticalAperture = 15.71625
+                        quatd xformOp:orient = (0, 1, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:orient"]
+                    }
+                }
 
-                        over "Camera_rgb_imx378" (
-                            active = false
-                        )
-                        {
-                        }
+                def Xform "camera_body"
+                {
+                    quatd xformOp:orient = (0.7071067811865476, 0, 0, 0.7071067811865475)
+                    double3 xformOp:translate = (-0.0151, -0.04464, 0.0069)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
 
-                        over "Camera_left_ov9282" (
-                            active = false
-                        )
+                    def Xform "oak_d_pro_w" (
+                        prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Sensors/Luxonis/OAK-D_Pro_W_PoE/oak_d_pro_w_poe.usd@
+                    )
+                    {
+                        over "OAK_D_Pro_W_PoE"
                         {
-                        }
+                            over "Camera_pseudo_depth" (
+                                active = false
+                            )
+                            {
+                            }
 
-                        over "Camera_right_ov9282" (
-                            active = false
-                        )
-                        {
-                        }
+                            over "Camera_rgb_imx378" (
+                                active = false
+                            )
+                            {
+                            }
 
-                        over "Imu_Sensor" (
-                            active = false
-                        )
-                        {
-                        }
+                            over "Camera_left_ov9282" (
+                                active = false
+                            )
+                            {
+                            }
 
-                        over "TemplateRenderProducts" (
-                            active = false
-                        )
-                        {
+                            over "Camera_right_ov9282" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "Imu_Sensor" (
+                                active = false
+                            )
+                            {
+                            }
+
+                            over "TemplateRenderProducts" (
+                                active = false
+                            )
+                            {
+                            }
                         }
                     }
                 }
             }
-        }
 
-        def Xform "lidar_link" (
-            prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Sensors/Ouster/OS1/OS1.usd@
-            variants = {
-                string sensor = "OS1_REV6_32ch10hz1024res"
-            }
-        )
-        {
-            quatd xformOp:orient = (1, 0, 0, 0)
-            double3 xformOp:translate = (-0.1, 0, 0.14491891413927077)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            over "sensor"
+            def Xform "lidar_link" (
+                prepend references = @https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/Sensors/Ouster/OS1/OS1.usd@
+                variants = {
+                    string sensor = "OS1_REV6_32ch10hz1024res"
+                }
+            )
             {
-                custom string[] _replicator:rendervar:GenericModelOutput:channels = ["NONE"]
                 quatd xformOp:orient = (1, 0, 0, 0)
-                double3 xformOp:translate = (0, 0, 0.0362199991941452)
+                double3 xformOp:translate = (-0.05, 0, 0.12134293764829636)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-            }
-        }
 
-        def Cylinder "lidar_mast"
-        {
-            uniform token axis = "Z"
-            double height = 0.05
-            color3f[] primvars:displayColor = [(0.08, 0.08, 0.08)]
-            double radius = 0.02
-            double3 xformOp:translate = (-0.1, 0, 0.11991891413927078)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
+                over "sensor"
+                {
+                    custom string[] _replicator:rendervar:GenericModelOutput:channels = ["NONE"]
+                    quatd xformOp:orient = (1, 0, 0, 0)
+                    double3 xformOp:translate = (0, 0, 0.0362199991941452)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+                }
+            }
+
+            def Cylinder "lidar_mast"
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                color3f[] primvars:displayColor = [(0.08, 0.08, 0.08)]
+                double radius = 0.02
+                double3 xformOp:translate = (-0.05, 0, 0.09634293764829635)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
         }
     }
 
@@ -177,18 +183,18 @@ def Xform "spot" (
         def OmniGraphNode "Clock"
         {
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom uint inputs:execIn (
                 customData = {
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Tick.outputs:tick>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Tick.outputs:tick>
             custom string inputs:nodeNamespace
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom double inputs:timeStamp
-            prepend double inputs:timeStamp.connect = </spot/ROS2/SimTime.outputs:simulationTime>
+            prepend double inputs:timeStamp.connect = </go1/ROS2/SimTime.outputs:simulationTime>
             custom string inputs:topicName = "/clock"
             token node:type = "isaacsim.ros2.bridge.ROS2PublishClock"
             int node:typeVersion = 1
@@ -196,7 +202,7 @@ def Xform "spot" (
 
         def OmniGraphNode "Odom"
         {
-            custom rel inputs:chassisPrim = </spot/body> (
+            custom rel inputs:chassisPrim = </go1/Geometry/base_link> (
                 customData = {
                     dictionary omni = {
                         dictionary graph = {
@@ -210,7 +216,7 @@ def Xform "spot" (
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Tick.outputs:tick>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Tick.outputs:tick>
             token node:type = "isaacsim.core.nodes.IsaacComputeOdometry"
             int node:typeVersion = 1
             custom vector3d outputs:angularAcceleration
@@ -231,30 +237,30 @@ def Xform "spot" (
         def OmniGraphNode "PubOdom"
         {
             custom vector3d inputs:angularVelocity
-            prepend vector3d inputs:angularVelocity.connect = </spot/ROS2/Odom.outputs:angularVelocity>
+            prepend vector3d inputs:angularVelocity.connect = </go1/ROS2/Odom.outputs:angularVelocity>
             custom string inputs:chassisFrameId = "base_link"
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom uint inputs:execIn (
                 customData = {
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Odom.outputs:execOut>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Odom.outputs:execOut>
             custom vector3d inputs:linearVelocity
-            prepend vector3d inputs:linearVelocity.connect = </spot/ROS2/Odom.outputs:linearVelocity>
+            prepend vector3d inputs:linearVelocity.connect = </go1/ROS2/Odom.outputs:linearVelocity>
             custom string inputs:nodeNamespace
             custom string inputs:odomFrameId = "odom"
             custom quatd inputs:orientation
-            prepend quatd inputs:orientation.connect = </spot/ROS2/Odom.outputs:orientation>
+            prepend quatd inputs:orientation.connect = </go1/ROS2/Odom.outputs:orientation>
             custom vector3d inputs:position
-            prepend vector3d inputs:position.connect = </spot/ROS2/Odom.outputs:position>
+            prepend vector3d inputs:position.connect = </go1/ROS2/Odom.outputs:position>
             custom bool inputs:publishRawVelocities
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom vector3d inputs:robotFront
             custom double inputs:timeStamp
-            prepend double inputs:timeStamp.connect = </spot/ROS2/SimTime.outputs:simulationTime>
+            prepend double inputs:timeStamp.connect = </go1/ROS2/SimTime.outputs:simulationTime>
             custom string inputs:topicName = "/odom"
             token node:type = "isaacsim.ros2.bridge.ROS2PublishOdometry"
             int node:typeVersion = 1
@@ -264,25 +270,25 @@ def Xform "spot" (
         {
             custom string inputs:childFrameId = "base_link"
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom uint inputs:execIn (
                 customData = {
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Odom.outputs:execOut>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Odom.outputs:execOut>
             custom string inputs:nodeNamespace
             custom string inputs:parentFrameId = "odom"
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom quatd inputs:rotation
-            prepend quatd inputs:rotation.connect = </spot/ROS2/Odom.outputs:orientation>
+            prepend quatd inputs:rotation.connect = </go1/ROS2/Odom.outputs:orientation>
             custom bool inputs:staticPublisher
             custom double inputs:timeStamp
-            prepend double inputs:timeStamp.connect = </spot/ROS2/SimTime.outputs:simulationTime>
+            prepend double inputs:timeStamp.connect = </go1/ROS2/SimTime.outputs:simulationTime>
             custom string inputs:topicName = "/tf"
             custom vector3d inputs:translation
-            prepend vector3d inputs:translation.connect = </spot/ROS2/Odom.outputs:position>
+            prepend vector3d inputs:translation.connect = </go1/ROS2/Odom.outputs:position>
             token node:type = "isaacsim.ros2.bridge.ROS2PublishRawTransformTree"
             int node:typeVersion = 1
         }
@@ -290,24 +296,24 @@ def Xform "spot" (
         def OmniGraphNode "PubJoints"
         {
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom uint inputs:execIn (
                 customData = {
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Tick.outputs:tick>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Tick.outputs:tick>
             custom uchar[] inputs:jointDofTypes
             custom double[] inputs:jointEfforts
             custom token[] inputs:jointNames
             custom double[] inputs:jointPositions
             custom double[] inputs:jointVelocities
-            custom string inputs:nodeNamespace = "spot"
+            custom string inputs:nodeNamespace = "go1"
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom float inputs:sensorTime
             custom float inputs:stageMetersPerUnit
-            custom rel inputs:targetPrim = </spot> (
+            custom rel inputs:targetPrim = </go1/Geometry/base_link> (
                 customData = {
                     dictionary omni = {
                         dictionary graph = {
@@ -317,7 +323,7 @@ def Xform "spot" (
                 }
             )
             custom double inputs:timeStamp
-            prepend double inputs:timeStamp.connect = </spot/ROS2/SimTime.outputs:simulationTime>
+            prepend double inputs:timeStamp.connect = </go1/ROS2/SimTime.outputs:simulationTime>
             custom string inputs:topicName = "joint_states"
             token node:type = "isaacsim.ros2.bridge.ROS2PublishJointState"
             int node:typeVersion = 1
@@ -325,7 +331,7 @@ def Xform "spot" (
 
         def OmniGraphNode "CamRP"
         {
-            custom rel inputs:cameraPrim = </spot/body/camera_link/camera_optical_frame/sensor> (
+            custom rel inputs:cameraPrim = </go1/Geometry/base_link/camera_link/camera_optical_frame/sensor> (
                 customData = {
                     dictionary omni = {
                         dictionary graph = {
@@ -340,7 +346,7 @@ def Xform "spot" (
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Tick.outputs:tick>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Tick.outputs:tick>
             custom uint inputs:height = 480
             custom rel inputs:renderProductPrim (
                 customData = {
@@ -365,7 +371,7 @@ def Xform "spot" (
         def OmniGraphNode "CamRGB"
         {
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom bool inputs:enabled
             custom bool inputs:enableSemanticLabels
             custom uint inputs:execIn (
@@ -373,14 +379,14 @@ def Xform "spot" (
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/CamRP.outputs:execOut>
+            prepend uint inputs:execIn.connect = </go1/ROS2/CamRP.outputs:execOut>
             custom string inputs:frameId = "camera_optical_frame"
             custom uint inputs:frameSkipCount
-            custom string inputs:nodeNamespace = "spot"
+            custom string inputs:nodeNamespace = "go1"
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom token inputs:renderProductPath
-            prepend token inputs:renderProductPath.connect = </spot/ROS2/CamRP.outputs:renderProductPath>
+            prepend token inputs:renderProductPath.connect = </go1/ROS2/CamRP.outputs:renderProductPath>
             custom bool inputs:resetSimulationTimeOnStop
             custom string inputs:semanticLabelsTopicName
             custom string inputs:srtxCompressionType
@@ -397,22 +403,22 @@ def Xform "spot" (
         def OmniGraphNode "CamInfo"
         {
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom bool inputs:enabled
             custom uint inputs:execIn (
                 customData = {
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/CamRP.outputs:execOut>
+            prepend uint inputs:execIn.connect = </go1/ROS2/CamRP.outputs:execOut>
             custom string inputs:frameId = "camera_optical_frame"
             custom string inputs:frameIdRight
             custom uint inputs:frameSkipCount
-            custom string inputs:nodeNamespace = "spot"
+            custom string inputs:nodeNamespace = "go1"
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom token inputs:renderProductPath
-            prepend token inputs:renderProductPath.connect = </spot/ROS2/CamRP.outputs:renderProductPath>
+            prepend token inputs:renderProductPath.connect = </go1/ROS2/CamRP.outputs:renderProductPath>
             custom token inputs:renderProductPathRight
             custom bool inputs:resetSimulationTimeOnStop
             custom string inputs:topicName = "camera/camera_info"
@@ -424,7 +430,7 @@ def Xform "spot" (
 
         def OmniGraphNode "LidarRP"
         {
-            custom rel inputs:cameraPrim = </spot/body/lidar_link/sensor> (
+            custom rel inputs:cameraPrim = </go1/Geometry/base_link/lidar_link/sensor> (
                 customData = {
                     dictionary omni = {
                         dictionary graph = {
@@ -439,7 +445,7 @@ def Xform "spot" (
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/Tick.outputs:tick>
+            prepend uint inputs:execIn.connect = </go1/ROS2/Tick.outputs:tick>
             custom uint inputs:height = 1
             custom rel inputs:renderProductPrim (
                 customData = {
@@ -464,7 +470,7 @@ def Xform "spot" (
         def OmniGraphNode "LidarPC"
         {
             custom uint64 inputs:context
-            prepend uint64 inputs:context.connect = </spot/ROS2/Context.outputs:context>
+            prepend uint64 inputs:context.connect = </go1/ROS2/Context.outputs:context>
             custom bool inputs:enabled
             custom bool inputs:enableObjectIdMap
             custom uint inputs:execIn (
@@ -472,16 +478,16 @@ def Xform "spot" (
                     bool isExecution = 1
                 }
             )
-            prepend uint inputs:execIn.connect = </spot/ROS2/LidarRP.outputs:execOut>
+            prepend uint inputs:execIn.connect = </go1/ROS2/LidarRP.outputs:execOut>
             custom string inputs:frameId = "lidar_link"
             custom uint inputs:frameSkipCount
             custom bool inputs:fullScan
-            custom string inputs:nodeNamespace = "spot"
+            custom string inputs:nodeNamespace = "go1"
             custom string inputs:objectIdMapTopicName
             custom string inputs:qosProfile
             custom uint64 inputs:queueSize
             custom token inputs:renderProductPath
-            prepend token inputs:renderProductPath.connect = </spot/ROS2/LidarRP.outputs:renderProductPath>
+            prepend token inputs:renderProductPath.connect = </go1/ROS2/LidarRP.outputs:renderProductPath>
             custom bool inputs:resetSimulationTimeOnStop
             custom token[] inputs:selectedMetadata
             custom bool inputs:showDebugView

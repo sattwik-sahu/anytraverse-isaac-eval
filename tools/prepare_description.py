@@ -99,6 +99,11 @@ def main() -> None:
 
     root = ET.fromstring(text)
     root.set("name", args.robot)
+    if "root_link" in spec:                  # every robot's body frame is called base_link
+        for el in root.iter():
+            for k in ("name", "link"):
+                if el.tag in ("link", "parent", "child") and el.get(k) == spec["root_link"]:
+                    el.set(k, "base_link")
     for tag in DROP_TAGS:
         for el in root.findall(tag):
             root.remove(el)
@@ -109,7 +114,10 @@ def main() -> None:
         shutil.rmtree(mesh_dir)
     n = 0
     for mesh in root.iter("mesh"):
-        m = re.match(r"package://([^/]+)/(.+)", mesh.get("filename", ""))
+        uri = mesh.get("filename", "")
+        if uri.startswith("../"):            # relative to the URDF file: <package dir>/urdf/x.urdf -> ../meshes/y
+            uri = f"package://{src['package']}/{uri[3:]}"
+        m = re.match(r"package://([^/]+)/(.+)", uri)
         if not m:
             raise SystemExit(f"unsupported mesh URI {mesh.get('filename')!r}")
         pkg, rel = m.groups()
