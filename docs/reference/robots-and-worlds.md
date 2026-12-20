@@ -20,7 +20,7 @@ the front top, shown with the OAK-D Pro W body from Isaac's assets, and an Ouste
 | | | |
 |---|---|---|
 | ![Husky](../assets/robots/husky.jpg) **Clearpath Husky**: medium, skid-steer, 0.8 m/s | ![Warthog](../assets/robots/warthog.jpg) **Clearpath Warthog**: large, skid-steer, 4.0 m/s | ![Scout 2.0](../assets/robots/scout_v2.jpg) **AgileX Scout 2.0**: outdoor, skid-steer, 1.2 m/s |
-| ![Go1](../assets/robots/go1.jpg) **Unitree Go1**: legged, 1.0 m/s | ![Go2](../assets/robots/go2.jpg) **Unitree Go2**: legged, 1.0 m/s |
+| ![Go1](../assets/robots/go1.jpg) **Unitree Go1**: legged, 2.0 m/s | ![Go2](../assets/robots/go2.jpg) **Unitree Go2**: legged, 2.0 m/s |
 
 | Robot | Footprint (m) | Drive | Locomotion | Physics |
 |---|---|---|---|---|

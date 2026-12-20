@@ -2,6 +2,8 @@
 
 Policies (`policy:` in tools/robots/specs.yaml):
   go2          Isaac Sim 6.2's bundled flat-terrain Go2 policy (downloaded from NVIDIA's asset server, cached)
+  go1_fast     go1_bare trained on for commands up to 2 m/s (LEAPP export, ONNX, isaac/leapp_policy.py)
+  go2_fast     the same for the Go2's body
   go1_bare     blind offroad Go1 policy (LEAPP export, ONNX, isaac/leapp_policy.py), trained without a payload
   go1_payload  same, trained with 0-4 kg on the back and 0-20 ms motor delay
   go2_offroad  blind Go2 policy trained for the eval worlds' rolling terrain (training/go2_rough/), stored in
@@ -39,10 +41,10 @@ def get_go2_offroad_spec():
 
 
 SPECS = {"go2": get_go2_spec, "go2_offroad": get_go2_offroad_spec}
-GO1_PHYSICS_HZ = 200.0
-# The Go1 policy stands still for commands smaller than ~0.33 (norm of m/s, m/s, rad/s): in training, standing cost
+LEAPP_PHYSICS_HZ = 200.0
+# These policies stand still for commands smaller than ~0.33 (norm of m/s, m/s, rad/s): in training, standing cost
 # almost no reward there. Smaller commands are scaled up to this size, keeping their direction (= the same curve).
-MIN_COMMAND = {"go1_bare": 0.36, "go1_payload": 0.36}
+MIN_COMMAND = {"go1_bare": 0.36, "go1_payload": 0.36, "go1_fast": 0.36, "go2_fast": 0.36}
 CMD_TIMEOUT_S = 0.5   # no cmd_vel for this long (wall time) -> stand still
 
 
@@ -60,8 +62,8 @@ class QuadrupedController:
     def __init__(self, prim_path: str, info: dict, node, position, orientation) -> None:
         self.name = info["name"]
         self.max_speed = float(info.get("max_speed", 1.0))
-        if info["policy"].startswith("go1"):
-            self.runner = LeappRunner(POLICIES / info["policy"], prim_path, GO1_PHYSICS_HZ, position, orientation)
+        if info["policy"] not in SPECS:
+            self.runner = LeappRunner(POLICIES / info["policy"], prim_path, LEAPP_PHYSICS_HZ, position, orientation)
         else:
             self.runner = RobotPolicyRunner(SPECS[info["policy"]](), prim_path=prim_path,
                                             position=list(position), orientation=list(orientation))

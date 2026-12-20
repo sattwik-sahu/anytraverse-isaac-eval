@@ -2,7 +2,7 @@
   "name": "go1",
   "kind": "legged",
   "base_frame": "base_link",
-  "max_speed": 1.0,
+  "max_speed": 2.0,
   "z_low": -0.36,
   "footprint": [
     [

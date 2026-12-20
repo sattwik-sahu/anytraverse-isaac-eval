@@ -1,4 +1,4 @@
-"""Run a LEAPP-exported locomotion policy (ONNX + yaml) on one simulated robot. Used for the Unitree Go1.
+"""Run a LEAPP-exported locomotion policy (ONNX + yaml) on one simulated robot. Used for the Unitree Go1 and Go2.
 
 The bundle describes itself: the yaml names every input, output and state tensor, and the network carries its own
 observation scaling, history and PD gains. Inference is one small MLP on one CPU thread (~0.1 ms), no torch, no GPU.
@@ -55,7 +55,9 @@ class LeappPolicy:
 DEFAULT_POSE = {"L_hip": 0.1, "R_hip": -0.1, "FL_thigh": 0.8, "FR_thigh": 0.8, "RL_thigh": 1.0, "RR_thigh": 1.0,
                 "calf": -1.5}
 ARMATURE = 0.01
-VELOCITY_LIMIT = {"hip": 30.1, "thigh": 30.1, "calf": 20.06}     # rad/s
+# hip and thigh motors are the same; the knee's gearing differs: (torque in Nm, speed in rad/s)
+MOTOR_LIMIT = {"hip": (23.7, 30.1), "thigh": (23.7, 30.1)}
+KNEE_LIMIT = {"go1": (35.55, 20.06), "go2": (45.43, 15.70)}
 
 
 class LeappRunner:
@@ -63,6 +65,7 @@ class LeappRunner:
 
     def __init__(self, folder: Path, prim_path: str, physics_hz: float, position, orientation) -> None:
         self.policy = LeappPolicy(folder)
+        self.limits = MOTOR_LIMIT | {"calf": KNEE_LIMIT[folder.name.split("_")[0]]}
         self.prim_path, self.physics_dt = prim_path, 1.0 / physics_hz
         self.position, self.orientation = list(position), list(orientation)
         self.articulation = None
@@ -88,10 +91,11 @@ class LeappRunner:
             drive.CreateTypeAttr("force")
             drive.CreateStiffnessAttr(float(kp[p.GetName()]) * math.pi / 180)
             drive.CreateDampingAttr(float(kd[p.GetName()]) * math.pi / 180)
-            drive.CreateMaxForceAttr(35.55 if "calf" in p.GetName() else 23.7)
+            torque, speed = self.limits[p.GetName().split("_")[1]]
+            drive.CreateMaxForceAttr(torque)
             joint = PhysxSchema.PhysxJointAPI.Apply(p)
             joint.CreateArmatureAttr(ARMATURE)
-            joint.CreateMaxJointVelocityAttr(math.degrees(VELOCITY_LIMIT[p.GetName().split("_")[1]]))
+            joint.CreateMaxJointVelocityAttr(math.degrees(speed))
 
     def connect(self) -> None:
         """Bind to the running simulation (timeline playing)."""

@@ -1,0 +1,1 @@
+go1_offroad project with the Go2's body (started from go1_bare, iteration 3400, up to 2 m/s): logs/rsl_rl/go2_offroad/2026-12-20_15-32-13_fast_v2/leapp

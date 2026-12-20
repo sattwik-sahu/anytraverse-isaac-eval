@@ -62,8 +62,8 @@ Used by `pixi run gen-configs` for [Nav2](nav2.md).
 | husky | wheeled | 0.8 | 1.5 | 0.5 | 1.0 |
 | warthog | wheeled | 4.0 | 1.5 | 1.0 | 4.0 |
 | scout_v2 | wheeled | 1.2 | 1.5 | 0.5 | 1.5 |
-| go1 | legged | 1.0 | 1.0 | 0.3 | 1.0 |
-| go2 | legged | 1.0 | 1.0 | 0.3 | 1.0 |
+| go1 | legged | 2.0 | 1.0 | 0.3 | 2.0 |
+| go2 | legged | 2.0 | 1.0 | 0.3 | 2.0 |
 
 The wheeled robots may use 80 % of the manufacturer's top speed: [Husky A200](https://docs.clearpathrobotics.com/docs_robots/outdoor_robots/husky/a200/user_manual_husky)
 1.0 m/s, [Warthog](https://docs.clearpathrobotics.com/docs_robots/outdoor_robots/warthog/user_manual_warthog) 18 km/h (5 m/s),

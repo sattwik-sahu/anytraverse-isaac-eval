@@ -13,10 +13,10 @@ def Xform "go1" (
                 string articulation = "/go1/Geometry/base_link"
                 string base_frame = "base_link"
                 string kind = "legged"
-                double max_speed = 1
+                double max_speed = 2
                 string name = "go1"
                 string namespace = "go1"
-                string policy = "go1_bare"
+                string policy = "go1_fast"
                 double track = 0
                 double wheel_radius = 0
             }
