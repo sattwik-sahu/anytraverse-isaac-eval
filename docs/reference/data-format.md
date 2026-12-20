@@ -18,17 +18,20 @@
 | `data/bags/<run_id>/` | no | rosbag2, MCAP storage, zstd chunks (`zstd_fast`), sim time |
 | `data/logs/<run_id>/` | no | one log per process: `isaac.log`, `containers.log`, `rosbag.log`, … |
 
+A simulation opened with `pixi run sim` logs to `data/logs/sim__<world>__<robot>__<time>/`.
+
 ## Run record
 
 ```json title="data/runs/<run_id>.json (abridged)"
 {
   "run_id": "ada-lovelace__w5_scrubland_windy__husky__20261212-101500",
+  "experiment": "populate_history",
   "user": {"name": "Ada Lovelace", "slug": "ada-lovelace"},
   "robot": "husky",
   "world": "w5_scrubland_windy",
   "start": {"name": "s1", "x": -42.0, "y": -42.0, "z": 1.04, "yaw": 0.785},
   "goal": {"name": "g1", "x": 44.0, "y": 42.0, "z": 0.07, "yaw": 0.0},
-  "init_prompt": "dirt: 1; gravel: 1; sand: 1; ...",
+  "init_prompt": "ground: 1",
   "status": "completed",
   "error": null,
   "started_at": "2026-12-12T10:15:00+05:30",
@@ -42,7 +45,8 @@
       "path_length_m": 131.7, "final_goal_dist_m": 1.2,
       "hoc_requests": 3,
       "human_calls": [{"sim_time_s": 41.2, "prompt": "sand: 1; gravel: 1"}],
-      "nav2_goal_retries": 0
+      "nav2_goal_retries": 0,
+      "teleop_takeovers": 1, "teleop_time_s": 6.3
     }
   ],
   "bag": {"dir": "data/bags/<run_id>", "profile": "lite", "size_mb": 640.2},
@@ -53,6 +57,7 @@
 
 | Field | Meaning |
 |---|---|
+| `experiment` | which experiment ran; runs made before it existed are all `populate_history` |
 | `status` | `completed` (all laps ran) or `aborted` (++ctrl+c++ or an error, see `error`). Only `completed` turns the grid cell green. |
 | `laps[].result` | `success`, `timeout`, `stuck`, `flipped` or `aborted` ([definitions](../tutorials/run-an-evaluation.md#4-laps)) |
 | `laps[].sim_time_s` / `wall_time_s` | lap duration on the sim clock / the wall clock |
@@ -61,6 +66,7 @@
 | `laps[].hoc_requests` | rising edges of `hoc_req` in `/state`: how often AnyTraverse asked |
 | `laps[].human_calls` | what the operator sent and when (sim time) |
 | `laps[].nav2_goal_retries` | how often Nav2 rejected or aborted the goal and the orchestrator resent it |
+| `laps[].teleop_takeovers` / `teleop_time_s` | how often and how long (sim time) the operator drove by hand |
 | `bag.profile` | `lite` or `full` ([Record a video](../tutorials/full-bag.md)) |
 | `versions` | git commit of every component, so a run can be reproduced |
 

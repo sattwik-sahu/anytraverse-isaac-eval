@@ -1,23 +1,55 @@
 # Locomotion policies
 
-Legged robots turn `/<robot>/cmd_vel` into joint targets with an RL policy, run by Isaac Sim 6.2's
-`RobotPolicyRunner` inside the eval app (`isaac/quadruped_controller.py`). The robot's `policy:` key in
+Legged robots turn `/<robot>/cmd_vel` into joint targets with an RL policy, run
+inside the eval app (`isaac/quadruped_controller.py`). The robot's `policy:` key in
 [specs.yaml](robots.md) chooses one:
 
 | Key | Robot | Where the weights come from | Terrain it was trained on |
 |---|---|---|---|
-| `spot` | Spot | bundled with Isaac Sim (downloaded from NVIDIA's asset server, cached) | flat |
+| `go1_fast` | Go1 | **this repo**: `assets/policies/go1_fast/` (Git LFS) | offroad, up to 2 m/s |
+| `go2_fast` | Go2 | **this repo**: `assets/policies/go2_fast/` (Git LFS) | offroad, up to 2 m/s |
+| `go1_bare` | Go1 | **this repo**: `assets/policies/go1_bare/` (Git LFS) | offroad, robot without payload |
+| `go1_payload` | Go1 | **this repo**: `assets/policies/go1_payload/` | offroad, 0–4 kg payload on the back |
 | `go2` | Go2 | bundled with Isaac Sim (same) | flat |
 | `go2_offroad` | Go2 | **this repo**: `assets/policies/go2_offroad/` (Git LFS) | rolling offroad terrain, like the eval worlds |
 
-The Go2 uses `go2_offroad`.
+The robots use `go1_fast` and `go2_fast`. The others are slower (1 m/s) alternatives.
 
 | Setting | Value |
 |---|---|
 | Command timeout | 0.5 s without `cmd_vel` → the command is zero (the robot stands) |
 | Speed clip | `max_speed` from specs.yaml for vx/vy; ±2 rad/s for wz |
-| Physics | the policy's training rate replaces `sim.physics_hz` (Spot 500 Hz, Go2 200 Hz; control at 50 Hz) |
+| Physics | the policy's training rate replaces `sim.physics_hz` (200 Hz for both dogs; control at 50 Hz) |
 | After a teleport | the policy restarts from its default standing pose |
+
+## `go1_fast`, `go2_fast`: blind offroad, up to 2 m/s
+
+Both started from `go1_bare` and were trained on (PPO, Isaac Lab 3.0 with Newton) with forward commands up to 2 m/s; the Go2
+with its own body, masses and motor limits. Falls in a 20 s test of 2048 robots on the training terrain, which is
+harder than the worlds here:
+
+| | Go1 | Go2 |
+|---|---|---|
+| commands up to 1 m/s | 0.9 % | 0.7 % |
+| commands of 1.5–2 m/s, all ground | 9.1 % | 11.4 % |
+| commands of 1.5–2 m/s, the easiest third | 0.0 % | 0.2 % |
+
+!!! warning "Full speed is for easy ground"
+    At 1.5–2 m/s on the hardest training ground (level 9 of 9), about every third robot falls. Lower `vx_max` in
+    [specs.yaml](robots.md) if a dog falls in your world.
+
+They run like the policies below.
+
+## `go1_bare`, `go1_payload`: blind offroad Go1
+
+Exported with LEAPP to ONNX and run by `isaac/leapp_policy.py` with onnxruntime on one CPU thread (0.1 ms per step).
+The network input is 45 values (angular velocity, gravity direction, command, joint positions and velocities, last
+action); the 10-step history lives inside the network. Its output matches the export's reference data to 5e-9 rad.
+
+!!! note "Small commands"
+    The policy stands still when the command is smaller than about 0.33 (m/s and rad/s combined). The app scales
+    smaller non-zero commands up to 0.36 and keeps their direction, so the robot drives the same curve a bit faster
+    (`MIN_COMMAND` in `isaac/quadruped_controller.py`). A real Go1 with this policy needs the same.
 
 ## `go2_offroad`: blind offroad Go2
 

@@ -1,32 +1,38 @@
-"""Render the experiment grid (TUI) to SVG for the docs: pixi run python tools/docs_tui_screenshots.py
+"""Render the experiment manager (TUI) to SVG for the docs: pixi run python tools/docs_tui_screenshots.py
 
-Writes docs/assets/tui/grid.svg (fresh evaluator) and grid-confirm.svg (two cells done, one selected).
+Writes docs/assets/tui/: name.svg, experiments.svg, grid.svg and grid-confirm.svg (two cells done, one selected).
 """
 
 import asyncio
 from pathlib import Path
 
+from anytraverse_sim_eval.cli import EXPERIMENTS
 from anytraverse_sim_eval.config import Params
-from anytraverse_sim_eval.tui import GridApp
+from anytraverse_sim_eval.tui import Manager
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "tui"
-
-
-async def shoot(done: set[tuple[str, str]], click: str | None, name: str) -> None:
-    p = Params.load()
-    app = GridApp("Ada", p.robots, list(p.worlds), done)
-    async with app.run_test(size=(120, 32)) as pilot:
-        if click:
-            await pilot.click(click)
-            await pilot.pause()
-        app.save_screenshot(filename=f"{name}.svg", path=str(OUT))
+DONE = {("warthog", "w1_subtropical_wet"), ("husky", "w1_subtropical_wet")}
 
 
 async def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    await shoot(set(), None, "grid")
-    done = {("warthog", "w1_subtropical_wet"), ("husky", "w1_subtropical_wet")}
-    await shoot(done, "#c__go2__w5_scrubland_windy", "grid-confirm")
+    p = Params.load()
+    app = Manager(p.robots, list(p.worlds), "", {e.name: (e.title, e.description) for e in EXPERIMENTS.values()},
+                  lambda user, experiment: DONE)
+    async with app.run_test(size=(120, 32)) as pilot:
+        async def shoot(name: str) -> None:
+            await pilot.pause()
+            app.save_screenshot(filename=f"{name}.svg", path=str(OUT))
+
+        await pilot.pause()
+        await pilot.press(*"Ada")
+        await shoot("name")
+        await pilot.press("enter")
+        await shoot("experiments")
+        await pilot.press("enter")
+        await shoot("grid")
+        await pilot.click("#c__go1__w5_scrubland_windy")
+        await shoot("grid-confirm")
 
 
 asyncio.run(main())

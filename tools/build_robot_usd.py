@@ -19,7 +19,7 @@ assets/robots/share/anytraverse_sim_robots/<robot>/:
   urdf/<robot>.urdf        base URDF + the three sensor frames. robot_state_publisher publishes every link/sensor
                            frame from it (fed by /<robot>/joint_states); Isaac publishes only odom -> base_link.
 
-Legged robots (Spot, Go2; `kind: legged`): the wrapper references NVIDIA's Isaac asset USD by URL (downloaded and
+Legged robots (Go1, Go2; `kind: legged`): the wrapper references NVIDIA's Isaac asset USD by URL (downloaded and
 cached at run time, never committed), gets the same sensors and graph minus the differential drive (their cmd_vel ->
 locomotion policy runs in isaac/quadruped_controller.py), and a minimal URDF (body box + sensor frames).
 """
@@ -70,13 +70,14 @@ def log(*a: object) -> None:
 
 
 LEGGED = spec["kind"] == "legged"
+REMOTE = "usd" in spec                 # an Isaac asset referenced by URL; everything else is imported from a URDF
 base_urdf = OUT / "urdf" / f"{NAME}_base.urdf"
 usd_dir = OUT / "usd"
 usd_dir.mkdir(parents=True, exist_ok=True)
 out = usd_dir / f"{NAME}_eval.usda"
 
 # ------------------------------------------------------------------ 1. robot USD: URDF import (wheeled) / Isaac asset (legged)
-if LEGGED:
+if REMOTE:
     from isaacsim.storage.native import get_assets_root_path  # noqa: E402
 
     src = get_assets_root_path() + spec["usd"]               # URL: referenced, not copied
@@ -96,9 +97,10 @@ else:
         collision_type="Convex Hull",
         fix_base=False,
         ros_package_paths=[{"name": PKG, "path": str(PKG_DIR)}],
-        joint_target_type={".*wheel.*": "velocity"},
-        override_joint_stiffness={".*wheel.*": 0.0},
-        override_joint_damping={".*wheel.*": 1.0e4},
+        **({} if LEGGED else dict(          # legged: isaac/quadruped_controller.py sets the policy's gains
+            joint_target_type={".*wheel.*": "velocity"},
+            override_joint_stiffness={".*wheel.*": 0.0},
+            override_joint_damping={".*wheel.*": 1.0e4})),
     )
     src = Path(importer.import_urdf())
     log(f"imported {src.relative_to(REPO)}")
@@ -112,8 +114,8 @@ st = Usd.Stage.Open(layer)
 UsdGeom.SetStageMetersPerUnit(st, UsdGeom.GetStageMetersPerUnit(src_stage))
 UsdGeom.SetStageUpAxis(st, UsdGeom.GetStageUpAxis(src_stage))
 UsdPhysics.SetStageKilogramsPerUnit(st, UsdPhysics.GetStageKilogramsPerUnit(src_stage))
-root = st.DefinePrim(f"/{NAME if LEGGED else dp.GetName()}", dp.GetTypeName() or "Xform")
-root.GetReferences().AddReference(src if LEGGED else os.path.relpath(src, out.parent))
+root = st.DefinePrim(f"/{NAME if REMOTE else dp.GetName()}", dp.GetTypeName() or "Xform")
+root.GetReferences().AddReference(src if REMOTE else os.path.relpath(src, out.parent))
 st.SetDefaultPrim(root)
 vs = root.GetVariantSets()
 if "Physics" in vs.GetNames() and not vs.GetVariantSet("Physics").GetVariantSelection():
@@ -356,7 +358,7 @@ lmin = [min(lo[i], hi[i]) for i in range(3)]
 lmax = [max(lo[i], hi[i]) for i in range(3)]
 (OUT / "robot.json").write_text(json.dumps({
     "name": NAME, "kind": spec["kind"], "base_frame": BASE, "max_speed": float(spec["max_speed"]),
-    "z_low": round(float(min(lmin[2], lmax[2])), 4),
+    "z_low": round(-float(spec["stand_height_m"]) if "stand_height_m" in spec else float(min(lmin[2], lmax[2])), 4),
     "footprint": [[round(float(x), 3), round(float(y), 3)] for x, y in
                   ((lmax[0], lmax[1]), (lmax[0], lmin[1]), (lmin[0], lmin[1]), (lmin[0], lmax[1]))],
     "wheel_radius": round(wr, 4), "track": round(track, 4),
@@ -366,7 +368,7 @@ lmax = [max(lo[i], hi[i]) for i in range(3)]
 }, indent=2) + "\n")
 
 # ------------------------------------------------------------------ 6. final URDF = base + sensor frames
-if LEGGED:   # minimal description: the body as a box (Foxglove shows the robot; joints are not modelled)
+if REMOTE and "urdf" not in spec:   # minimal description: the body as a box (Foxglove shows the robot; joints are not modelled)
     size = " ".join(f"{lmax[i] - lmin[i]:.3f}" for i in range(3))
     centre = " ".join(f"{(lmax[i] + lmin[i]) / 2:.3f}" for i in range(3))
     base_urdf.parent.mkdir(parents=True, exist_ok=True)

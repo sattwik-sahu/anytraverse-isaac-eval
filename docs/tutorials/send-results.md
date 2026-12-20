@@ -18,7 +18,7 @@ git push -u origin runs/<your-name>
 No write access? Fork the repo on GitHub, push the branch to your fork, and open a pull request.
 
 !!! danger "Bags don't go in git"
-    `data/bags/` is gitignored. Don't force-add it: a single lap is gigabytes, and GitHub rejects it.
+    `data/bags/` is gitignored. Don't force-add it: a full bag is gigabytes, and GitHub rejects it.
 
 ## Hand over the bags
 

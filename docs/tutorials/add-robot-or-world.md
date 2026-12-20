@@ -18,7 +18,7 @@ Worlds come from the offroad world generator (`offroad-isaac-worlds`). Each one 
    worlds:
      w7_desert:
        pair: [s1, g1]                  # from nav/experiments.yaml
-       init_prompt: "sand: 1; dirt: 1; rock: -1; cactus: -1"
+       init_prompt: "ground: 1"      # optional, this is the default
    ```
 3. Commit. It appears as a new column in the grid.
 

@@ -16,15 +16,27 @@
     `docker run --rm --gpus all ubuntu nvidia-smi`.
 
 ??? failure "Image build fails or takes forever"
-    The first `pixi run eval` builds three images (~14 GB: AnyTraverse 9, Nav2 4, Foxglove 1; the 34 GB Isaac Lab image is training-only). It needs internet and disk space where Docker keeps its
-    data. A failed build is retried on the next `pixi run eval`. For the full output:
-    `docker compose -f docker/compose.sim.yaml build`.
+    `pixi run build` builds three images (~14 GB: AnyTraverse 9, Nav2 4, Foxglove 1; the 34 GB Isaac Lab image
+    is training-only). It needs internet and disk space where Docker keeps its data; run it again after a failure.
+    If it starts from scratch although you built before, your active buildx builder isn't `default`: the script
+    already forces `BUILDX_BUILDER=default`, so check `docker buildx ls`.
+
+??? failure "`Not built yet: run pixi run build` / `docker images not built`"
+    `eval` never builds. Run `pixi run build` once (and after pulling changes).
 
 ??? failure "`Isaac Sim 6.2 not found at …`"
     Give the folder that contains `python.sh` (e.g. `/home/you/isaacsim`). It's stored as `ISAACSIM_PATH` in `.env`.
 
 ??? failure "`pixi run build` fails"
-    Usually a stale build after pulling: `rm -rf ros2_ws/build ros2_ws/install` and run `pixi run eval` again.
+    Usually a stale build after pulling: `rm -rf ros2_ws/build ros2_ws/install` and run `pixi run build` again.
+
+## Starting
+
+??? failure "`a simulation is already running` / `another pixi run eval is running`"
+    Only one at a time. Stop the other one with ++ctrl+c++ in its terminal. A crashed one releases itself.
+
+??? failure "`the running simulation has … in …`"
+    `eval` uses the sim you opened with `pixi run sim`. For another robot or world, stop that sim first.
 
 ## When picking a cell
 
@@ -76,8 +88,8 @@
     was raised (the region of interest saw known terrain). That's a real result. Note it, don't drive the robot.
 
 ??? failure "Sim is very slow"
-    Legged robots run physics at their policy's rate (Spot 500 Hz, Go2 200 Hz), so they run slower than real time.
-    Timeouts use sim time, so results stay valid. For wheeled robots, lower `sim.render_hz`
+    All robots run at about real time on an RTX A4500. `data/logs/<run>/isaac.log` shows the frame rate (target 20).
+    Timeouts use sim time, so results stay valid on a slower machine. To speed it up, lower `sim.render_hz`
     ([Experiment](parameters/experiment.md#sim)).
 
 ## After a crash

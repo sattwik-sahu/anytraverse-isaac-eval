@@ -1,5 +1,8 @@
 # PRD — AnyTraverse Isaac Sim evaluation pipeline
 
+!!! info "How to read this"
+    The first sections are the original plan. Where a later *Changes* section says something else, the latest one wins.
+
 ## Context
 Goal: a repeatable, shareable sim evaluation of AnyTraverse (VLM traversability + human operator call (HOC) + scene
 history) on 6 pre-built offroad worlds × 5 robots (see Changes 2026-12-12b). A friend clones the repo, picks a robot×world cell in a TUI, and
@@ -92,7 +95,7 @@ data/runs/*.json  data/index.json  data/bags/ (gitignored)
 3. **ROS stack**: `docker compose -f docker/compose.sim.yaml up -d`, with `CONFIG_DIR=…/config/sim/<robot>` and `use_sim_time`. This brings up zenohd, anytraverse, nav2, foxglove_bridge and robot_state_publisher (`/<robot>/robot_description`).
 4. **Isaac Sim**: `ros2 launch isaacsim_bringup run_isaacsim.launch.xml standalone:=isaac/eval_app.py` (headless). Then wait for the sim_control services.
 5. **Load world and spawn**: `/load_world` with the world usdz, then `/spawn_entities` with the robot USD at the spawn pose. The app attaches the follow cam and the quadruped controller when needed. Then `/set_simulation_state` PLAYING.
-6. **Foxglove**: print the instructions (app.foxglove.dev or the desktop app, `ws://localhost:8765`), the absolute path of `…/config/sim/<robot>/foxglove_layout.json`, and the `.foxe` path. Wait for Enter.
+6. **Foxglove**: print the instructions (app.foxglove.dev or the desktop app, `ws://localhost:8765`), the absolute path of `…/config/sim/<robot>/anytraverse_<robot>.json`, and the `.foxe` path. Wait for Enter.
 7. **Recording**: start the recorder container, writing into a staging volume. Bag name: `<user>__<world>__<robot>__<YYYYmmdd-HHMMSS>`.
 8. **Laps**, for each lap:
    - wait `prestart_wait_s`
@@ -111,7 +114,7 @@ data/runs/*.json  data/index.json  data/bags/ (gitignored)
 - **Each folder holds**:
   - `nav2_params.yaml` (from the warthog template, `use_sim_time: true`, frames as above)
   - `anytraverse.yaml` + `pipelines/` (copied unchanged; only topic names updated)
-  - `foxglove_layout.json` (generated from one template; only the `/<robot>/` prefix differs)
+  - `anytraverse_<robot>.json`, the Foxglove layout (generated from one template; only the `/<robot>/` prefix differs)
   - footprint and limits from the robot's dimensions
 - **MPPI**: DiffDrive for wheeled robots, Omni for quadrupeds. vx_max and accel limits tuned per robot to sane speeds, not crawling:
   - Jackal ~1.5 m/s, Husky ~1.0, Warthog ~2.0, Scout Mini ~1.5, Spot ~1.2, Go2 ~1.0
@@ -213,3 +216,30 @@ says "whole run"), and local vs. global `pointcloud_topic` differ (`/warthog/ous
 | Lidar mast | Per robot, low: 5 cm on the dogs, 8 cm Scout, 12 cm Husky, 15 cm Warthog. Lowest beams hit the robot's front deck; those points are behind the camera so the semantic layer drops them |
 | Camera body | Isaac's `Sensors/Luxonis/OAK-D_Pro_W_PoE` mesh referenced under `camera_link` (its own cameras/IMU deactivated), lens 5 mm behind our optical centre; box visual in the URDF for Foxglove |
 | Training physics | PhysX kept (deployment is Isaac Sim PhysX). Newton (`PHYSICS=newton_mjwarp`) measured ~13 % faster per iteration; available in `train.sh`, not used for the shipped policy |
+
+## Changes 2026-12-13 (maintainer)
+
+| Topic | Decision |
+|---|---|
+| Build vs run | Supersedes "ONE command". `pixi run build` (= `build-ros` colcon + `build-images` for missing docker images, default buildx builder; `--force` rebuilds) is run once and after pulls; `pixi run eval` never builds and stops with a pointer to `pixi run build` if anything is missing |
+
+## Changes 2026-12-20 (maintainer)
+
+| Topic | Decision |
+|---|---|
+| Loading vs experiment | Decoupled, because more experiments will follow. `session.py` loads robot + world + stack, `experiment.py` has what every experiment shares (bag, record, cleanup), `populate_history.py` is the first experiment, "Populate History and Re-run". `pixi run sim` keeps a session open; `pixi run eval` joins it, or opens its own. Joining restarts AnyTraverse, so no memory leaks from one experiment into the next |
+| Experiment manager | `pixi run eval` opens a TUI: name (first time only), experiment (title + dim one-line description), robot × world grid |
+| Remotes | Lab GitLab `sattwik21/anytraverse-isaac-experiments` has everything including all LFS files, for MOON Lab members; GitHub hosts the public code and the docs site |
+| Images | `pixi run build` rebuilds a docker image when its sources in the containers submodule changed (fingerprint in an image label), not only when it is missing |
+| Robot set | Spot replaced by **Unitree Go1** with the maintainer's policy. 5 robots: husky, warthog, scout_v2, go1, go2 |
+| Init prompt | `ground: 1` in every world: the paper assumes next to no prior knowledge |
+| Speed | All robots run at about real time |
+| Teleop | `twist_mux`: the operator's Foxglove Teleop (priority 100) beats AnyTraverse + Nav2 (10); autonomy returns 1 s after the last command. Takeovers are counted per lap |
+| Ditches | They stay in the worlds: the robot will meet them in the real world too. Handling: `drop_fill_distance` in the semantic layer, prompts, then teleop |
+| Semantic layer | Same settings for every robot: 120 s memory, newest look decides, footprint clearing, drop fill 2 m ([why](reference/semantic-layer.md)) |
+| Nav2 | Diff-drive models for all; Reeds-Shepp planning with a high reverse penalty, so robots back out only where they can't turn |
+| Bags | `lite` is small (2 Hz images), `full` adds everything for videos. The evaluator's name is in the bag name, its metadata and the record |
+| Foxglove | One layout per robot, named `anytraverse_<robot>.json`, generated from `foxglove/layout_template.json` |
+| Videos | `tools/render_run_video.py` replays a full bag in 1080p with costmap and path on the real ground |
+| Dog policies | `go1_fast` and `go2_fast`: trained on from `go1_bare` for commands up to 2 m/s, exported with LEAPP, Git LFS. The training code stays outside this repo. Older policies remain as 1 m/s alternatives |
+| Top speeds | Dogs 2.0 m/s; wheeled robots 80 % of the manufacturer's top speed (Husky 0.8, Scout 2.0 1.2, Warthog 4.0 m/s) |

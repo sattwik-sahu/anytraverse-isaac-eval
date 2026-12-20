@@ -46,8 +46,9 @@ def test_records_index_and_completion(tmp_path):
     records.write_run(_meta("r1", "ann", "jackal", "w1", records.COMPLETED), runs)
     records.write_run(_meta("r2", "ann", "husky", "w1", records.ABORTED), runs)
     records.write_run(_meta("r3", "bob", "husky", "w2", records.COMPLETED), runs)
-    assert records.completed_cells("ann", runs) == {("jackal", "w1")}
-    assert records.completed_cells("bob", runs) == {("husky", "w2")}
+    assert records.completed_cells("ann", directory=runs) == {("jackal", "w1")}
+    assert records.completed_cells("ann", "other", runs) == set()
+    assert records.completed_cells("bob", directory=runs) == {("husky", "w2")}
     index = json.loads((tmp_path / "index.json").read_text())
     assert index["users"] == ["ann", "bob"]
     assert [r["run_id"] for r in index["runs"]] == ["r1", "r2", "r3"]
@@ -58,8 +59,9 @@ def test_bag_profiles_and_world_prompts():
     p = config.Params.load()
     lite, full = p.bag_topics("go2", "lite"), p.bag_topics("go2", "full")
     assert "/go2/lidar/points" not in lite and "/go2/lidar/points" in full
+    assert "/bag/camera/compressed" in lite and "/go2/camera/image_raw/compressed" not in lite
     assert set(lite) < set(full)
     assert p.bag_topics("go2") == (full if p.bag["profile"] == "full" else lite)
     for w in p.worlds:
         assert p.cell("go2", w).init_prompt  # every world resolves to a prompt
-    assert "sand" in p.cell("go2", "w5_scrubland_windy").init_prompt
+    assert {p.cell("go2", w).init_prompt for w in p.worlds} == {"ground: 1"}   # no prior knowledge of the world

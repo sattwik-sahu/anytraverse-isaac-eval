@@ -36,8 +36,10 @@ Frames: `camera_link` (x forward) and `camera_optical_frame` (z forward, REP-103
 | `kind` | `wheeled` | `legged` | Wheeled: differential-drive graph in the USD reads `/<name>/cmd_vel`. Legged: an RL policy in the Isaac app reads it. |
 | `xacro` | one of | | `{package, includes: [...], macro}`: the xacro macro to expand (package installed in the pixi `robots` env). |
 | `urdf` | one of | | `{file, package, package_dir, source}`: a URDF (or a `.xacro` file) checked out elsewhere (`--src-root`). |
-| `usd` | | ✓ | Isaac asset path of the robot (`/Isaac/Robots/...`). |
-| `base_body` | | ✓ | Name of the body link in that USD (Spot `body`, Go2 `base`). |
+| `usd` | | opt. | Isaac asset path of the robot (`/Isaac/Robots/...`). Without it the USD is imported from `urdf`. |
+| `root_link` | | with `urdf` | Body link of the URDF; renamed to `base_link`. |
+| `stand_height_m` | | with `urdf` | Spawn height of the body when standing. |
+| `base_body` | | ✓ | Name of the body link in that USD (Go2 `base`). |
 | `policy` | | ✓ | Locomotion policy key (see [policies](policies.md)). |
 | `max_speed` | ✓ | ✓ | m/s. Wheeled: wheel speed limit in the drive graph. Legged: `cmd_vel` is clipped to it. |
 | `camera`, `lidar` | opt. | opt. | Overrides of the defaults above. |
@@ -50,19 +52,22 @@ Used by `pixi run gen-configs` for [Nav2](nav2.md).
 | Key | Unit | Meaning |
 |---|---|---|
 | `vx_max` | m/s | Top forward speed (MPPI and velocity smoother). Reverse is fixed at 0.35 m/s. |
-| `vy_max` | m/s | Sideways speed (legged only; switches MPPI to the omni model). |
 | `wz_max` | rad/s | Top turn rate. |
-| `turning_radius` | m | Smac Hybrid-A* minimum turning radius (DUBIN). |
+| `turning_radius` | m | Smac Hybrid-A* minimum turning radius. |
 
 ### Current robots
 
-| Robot | kind | vx_max | vy_max | wz_max | turning radius | max_speed |
-|---|---|---|---|---|---|---|
-| husky | wheeled | 1.0 | | 1.5 | 0.5 | 1.0 |
-| warthog | wheeled | 2.0 | | 1.5 | 1.0 | 4.0 |
-| scout_v2 | wheeled | 1.5 | | 1.5 | 0.5 | 1.5 |
-| spot | legged | 1.2 | 0.5 | 1.5 | 0.3 | 1.5 |
-| go2 | legged | 1.0 | 0.4 | 1.5 | 0.3 | 1.0 |
+| Robot | kind | vx_max | wz_max | turning radius | max_speed |
+|---|---|---|---|---|---|
+| husky | wheeled | 0.8 | 1.5 | 0.5 | 1.0 |
+| warthog | wheeled | 4.0 | 1.5 | 1.0 | 4.0 |
+| scout_v2 | wheeled | 1.2 | 1.5 | 0.5 | 1.5 |
+| go1 | legged | 2.0 | 1.0 | 0.3 | 2.0 |
+| go2 | legged | 2.0 | 1.0 | 0.3 | 2.0 |
+
+The wheeled robots may use 80 % of the manufacturer's top speed: [Husky A200](https://docs.clearpathrobotics.com/docs_robots/outdoor_robots/husky/a200/user_manual_husky)
+1.0 m/s, [Warthog](https://docs.clearpathrobotics.com/docs_robots/outdoor_robots/warthog/user_manual_warthog) 18 km/h (5 m/s),
+[Scout 2.0](https://docs.trossenrobotics.com/agilex_scout_20_docs/specifications.html) 1.5 m/s.
 
 ## `robot.json` (generated)
 

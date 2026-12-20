@@ -77,7 +77,7 @@ import isaacsim.core.experimental.utils.app as app_utils  # noqa: E402
 
 for ext in ("isaacsim.ros2.bridge", "isaacsim.ros2.sim_control", "isaacsim.robot.wheeled_robots",
             "isaacsim.sensors.experimental.rtx", "isaacsim.core.nodes", "isaacsim.core.rendering_manager",
-            "isaacsim.core.simulation_manager"):
+            "isaacsim.core.simulation_manager", "isaacsim.pip.onnx"):
     app_utils.enable_extension(ext)
 app.update()
 
@@ -85,6 +85,7 @@ import numpy as np  # noqa: E402
 import omni.graph.core as og  # noqa: E402
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
+from isaacsim.core.simulation_manager import SimulationManager  # noqa: E402
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -105,19 +106,55 @@ def apply_rates(stage: Usd.Stage, physics: bool = True, physics_hz: float | None
 
     for p in stage.Traverse() if physics else ():       # physics dt can only change while stopped
         if p.IsA(UsdPhysics.Scene):
+            # One robot: PhysX on the CPU. The GPU pipeline pays a fixed transfer cost per step, only worth it for
+            # hundreds of robots, and the dogs step 200 times per second.
+            SimulationManager.set_physics_sim_device("cpu")
+            p.GetAttribute("physxScene:enableGPUDynamics").Set(False)
+            p.GetAttribute("physxScene:broadphaseType").Set("MBP")
             SimulationManager.set_physics_dt(1.0 / (physics_hz or args.physics_hz), physics_scene=str(p.GetPath()))
     RenderingManager.set_dt(1.0 / args.render_hz)
 
 
+def fix_tree_colliders(stage: Usd.Stage) -> None:
+    """Repair two broken tree assets in the world files, which left invisible poles for the robots to run into.
+
+    Service_Berry: the trunk collider stands 2-4 m beside the visible trunk (w3: 32 trees, w4: 124) -> moved onto it.
+    Red_Cedar: the visible mesh is missing (w2: 7, w3: 9) -> collider off.
+    """
+    trees = stage.GetPrimAtPath("/World/Obstacles/Trees")
+    moved = off = 0
+    for tree in trees.GetChildren() if trees.IsValid() else ():
+        source = (tree.GetCustomDataByKey("offroad") or {}).get("source", "")
+        if not source.endswith(("Service_Berry.usd", "Red_Cedar.usd")):
+            continue
+        for p in [p for p in Usd.PrimRange(tree) if p.HasAPI(UsdPhysics.CollisionAPI)]:
+            if source.endswith("Red_Cedar.usd"):
+                UsdPhysics.CollisionAPI(p).CreateCollisionEnabledAttr(False)
+                off += 1
+                continue
+            cache, xf = UsdGeom.XformCache(), UsdGeom.Xformable(p)
+            world = cache.GetLocalToWorldTransform(p)
+            trunk, old = cache.GetLocalToWorldTransform(tree).ExtractTranslation(), world.ExtractTranslation()
+            world.SetTranslateOnly(Gf.Vec3d(trunk[0], trunk[1], old[2]))
+            local = world * cache.GetLocalToWorldTransform(p.GetParent()).GetInverse()
+            xf.ClearXformOpOrder()
+            xf.AddTransformOp(opSuffix="fixed").Set(local)
+            moved += 1
+    log(f"tree colliders: {moved} moved onto their trunk, {off} without a visible tree switched off")
+
+
 # ------------------------------------------------------------------ ROS 2: /eval/reset_robot
 import rclpy  # noqa: E402  (Isaac's internal Jazzy rclpy, loaded by the bridge)
+from geometry_msgs.msg import TransformStamped  # noqa: E402
 from rclpy.executors import SingleThreadedExecutor  # noqa: E402
 from simulation_interfaces.msg import Result  # noqa: E402
 from simulation_interfaces.srv import SetEntityState  # noqa: E402
+from tf2_msgs.msg import TFMessage  # noqa: E402
 
 if not rclpy.ok():
     rclpy.init()
 node = rclpy.create_node("eval_app")
+tf_pub = node.create_publisher(TFMessage, "/tf", 10)
 requests: queue.Queue = queue.Queue()
 
 
@@ -189,6 +226,10 @@ class Robot:
                 timeline.play()
                 app.update()
         self.art = Articulation(info_articulation(prim, info))
+        if info.get("kind") == "wheeled":
+            from skid_steer import SkidSteerController
+
+            self.controller = SkidSteerController(self.art, prim, info, node)
         for old in ("/World/FollowCamGraph", "/World/FollowCam"):   # leftovers of a failed attempt
             stage.RemovePrim(old)
         rng = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_]).ComputeWorldBound(prim)
@@ -249,6 +290,19 @@ class Robot:
         m = Gf.Matrix4d().SetLookAt(Gf.Vec3d(*self.eye), Gf.Vec3d(*look), Gf.Vec3d(0, 0, 1)).GetInverse()
         self.t_op.Set(Gf.Vec3d(*self.eye))
         self.r_op.Set(Gf.Quatf(m.ExtractRotationQuat()))
+        self.publish_cam_tf(dt, m.ExtractRotationQuat())
+
+    def publish_cam_tf(self, dt: float, usd_quat: Gf.Quatd) -> None:
+        """map -> follow_cam (optical frame), so Foxglove can draw the costmap and the plan over the follow camera."""
+        tf = TransformStamped()
+        t = SimulationManager.get_simulation_time() + dt    # this pose is in the next rendered frame
+        tf.header.stamp.sec, tf.header.stamp.nanosec = int(t), int((t % 1.0) * 1e9)
+        tf.header.frame_id, tf.child_frame_id = "map", "follow_cam"
+        tr, q = tf.transform.translation, tf.transform.rotation
+        tr.x, tr.y, tr.z = (float(v) for v in self.eye)
+        optical = usd_quat * Gf.Quatd(0.0, 1.0, 0.0, 0.0)   # USD camera looks along -z, optical frame along +z
+        q.w, (q.x, q.y, q.z) = optical.GetReal(), optical.GetImaginary()
+        tf_pub.publish(TFMessage(transforms=[tf]))
 
 
 def info_articulation(prim: Usd.Prim, info: dict) -> str:
@@ -277,8 +331,11 @@ while app.is_running():
     if stage is None:
         continue
     if id(stage) != stage_id or ctx.get_stage_url() != getattr(app, "_eval_url", None):   # new world loaded
+        if robot is not None and robot.controller is not None:
+            robot.controller.close()
         stage_id, app._eval_url, robot = id(stage), ctx.get_stage_url(), None
         apply_rates(stage)
+        fix_tree_colliders(stage)
     if robot is None and timeline.is_playing() and n % 10 == 0:
         try:
             robot = find_robot(stage)

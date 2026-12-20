@@ -1,33 +1,27 @@
 # AnyTraverse evaluation parameters: the ONLY file an experiment designer edits.
 # The TUI grid is robots x worlds; each cell is one experiment (N laps start -> goal, teleport back between laps).
 
-robots: [husky, warthog, scout_v2, spot, go2]
+robots: [husky, warthog, scout_v2, go1, go2]
 
 worlds:
   # pair: spawn -> goal from assets/worlds/<world>/nav/experiments.yaml (s1..s8 / g1..g8)
-  # init_prompt: AnyTraverse's starting preferences for this world ("<what>: <weight>; ...", weight -1..1).
-  #   Picked from what each world contains (nav/metadata.json "counts"). Delete it to use the global one below.
+  # A world may also have its own init_prompt (see below).
   w1_subtropical_wet:
     pair: [s1, g1]
-    init_prompt: "forest floor: 1; grass: 1; trail: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1"
   w2_woodland_dry:
     pair: [s1, g1]
-    init_prompt: "dry grass: 1; dirt: 1; gravel: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1"
   w3_foothills_morning:
     pair: [s1, g1]
-    init_prompt: "grass: 1; dirt: 1; gravel: 1; tree: -1; boulder: -1; rock: -1; log: -1; water: -1"
   w4_forest_trail_fog:
     pair: [s1, g1]
-    init_prompt: "trail: 1; forest floor: 1; grass: 1; tree: -1; bush: -1; log: -1; rock: -1; water: -1"
   w5_scrubland_windy:
     pair: [s1, g1]
-    init_prompt: "dirt: 1; gravel: 1; sand: 1; bush: -1; tree: -1; boulder: -1; rock: -1"
   w6_snow_conifer:
     pair: [s1, g1]
-    init_prompt: "snow: 1; trail: 1; tree: -1; rock: -1; log: -1; ice: -1; water: -1"
 
-# Fallback for worlds without their own init_prompt. AnyTraverse initial traversability preferences ("<prompt>: <weight>; ...")
-init_prompt: "trail: 1; grass: 1; dirt: 1; tree: -1; rock: -1; water: -1"
+# AnyTraverse's starting preferences ("<what>: <weight>; ..."), the same in every world: the paper assumes next to no
+# prior knowledge of the environment. Everything else is learned from the operator's calls.
+init_prompt: "ground: 1"
 
 protocol:
   laps: 2                  # start -> goal runs per experiment (history kept, costmaps cleared between laps)
@@ -44,8 +38,9 @@ sim:
   follow_cam_res: 640x480
 
 bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never committed.
-  profile: lite            # lite = `topics` only. full = `topics` + `full_topics` (~7 MB/s; videos, lidar plots).
-                           # one run only: pixi run eval --bag full
+  profile: lite            # lite = `topics`. full = `topics` + `full_topics` (for videos).
+                           # one session only: pixi run eval -- --bag full
+  image_hz: 2              # rate of the /bag/* image copies (camera, trav_map, unc_map) in both profiles
   topics:
     - /clock
     - /tf
@@ -54,11 +49,12 @@ bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never c
     - /{robot}/robot_description
     - /{robot}/joint_states
     - /{robot}/cmd_vel
+    - /{robot}/cmd_vel_teleop
+    - /{robot}/cmd_vel_auto
     - /{robot}/camera/camera_info
-    - /{robot}/camera/image_raw/compressed
-    - /{robot}/follow_cam/image_raw/compressed
-    - /trav_map/compressed
-    - /unc_map/compressed
+    - /bag/camera/compressed
+    - /bag/trav_map/compressed
+    - /bag/unc_map/compressed
     - /state
     - /cmd_vel
     - /plan
@@ -66,5 +62,10 @@ bag:  # data/bags/<user>__<world>__<robot>__<time>/ (mcap, zstd chunks). Never c
     - /eval/events
     - /human_call/log
   full_topics:
+    - /{robot}/camera/image_raw/compressed
+    - /{robot}/follow_cam/image_raw/compressed
+    - /{robot}/follow_cam/camera_info
+    - /trav_map/compressed
+    - /unc_map/compressed
     - /{robot}/lidar/points
     - /global_costmap/costmap

@@ -1,7 +1,0 @@
-<?xml version="1.0"?>
-<robot name="spot">
-  <link name="base_link">
-    <visual><origin xyz="0.008 0.000 -0.297"/><geometry><box size="0.873 0.436 0.785"/></geometry>
-      <material name="body"><color rgba="0.9 0.75 0.1 1"/></material></visual>
-  </link>
-</robot>

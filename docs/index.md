@@ -1,6 +1,6 @@
 # AnyTraverse × Isaac Sim evaluation
 
-![Husky, Go2, Warthog, Spot and Scout 2.0 in the w3 foothills](assets/hero.jpg)
+![Husky, Go2, Warthog, Go1 and Scout 2.0 in the w3 foothills](assets/hero.jpg)
 
 Run [AnyTraverse](https://github.com/sattwik-sahu/anytraverse_ros) on five robots in six offroad Isaac Sim 6.2
 worlds, and record what it does.
@@ -14,8 +14,17 @@ to the start and the costmaps are cleared, but AnyTraverse keeps its memory: lap
 saves.
 
 ```bash
-pixi run eval   # the only command you need
+pixi run build   # once, and after pulling changes
+pixi run eval    # run experiments
 ```
+
+| Go1: the ditch is marked, Nav2 plans around it | Warthog: between a boulder and trees |
+|---|---|
+| ![Go1 walks around a ditch in w3](assets/gifs/go1_w3.gif) | ![Warthog in w3](assets/gifs/warthog_w3.gif) |
+
+Magenta: the costmap AnyTraverse makes from the camera and lidar. Cyan: the planned path. Bottom left: the prompts.
+
+## The worlds
 
 | | | |
 |---|---|---|
@@ -28,6 +37,7 @@ pixi run eval   # the only command you need
 
 - **[Setup](getting-started/setup.md)**: once per machine.
 - **[Quick start](getting-started/quickstart.md)**: first experiment in 10 minutes.
+- **[MOON Lab members](getting-started/moon-lab.md)**: clone everything from our GitLab.
 - **[Run an evaluation](tutorials/run-an-evaluation.md)**: grid, Foxglove, laps, outputs.
 - **[Parameters](parameters/index.md)**: every setting, by file.
 - **[Troubleshooting](troubleshooting.md)**: when something doesn't start.

@@ -2,15 +2,9 @@
 
 Uses the standard `simulation_interfaces` services from isaacsim.ros2.sim_control, plus /eval/reset_robot from
 eval_app.py for teleporting articulations (which /set_entity_state cannot do).
-
-Smoke test (Isaac app must be running):
-    pixi run ros2 run anytraverse_sim_eval sim_smoke --world w5_scrubland_windy --robot husky [--start s1]
 """
 
 from __future__ import annotations
-
-import argparse
-import time
 
 import rclpy
 from rclpy.node import Node
@@ -95,30 +89,3 @@ class SimClient:
         pose.position.x, pose.position.y, pose.position.z = p.x, p.y, z
         qx, qy, qz, qw = yaw_to_quat(p.yaw)
         pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w = qx, qy, qz, qw
-
-
-def smoke_main() -> None:
-    """Load a world, spawn a robot, play; optionally teleport it back after --teleport-after seconds."""
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--world", required=True)
-    ap.add_argument("--robot", required=True)
-    ap.add_argument("--start", default="s1")
-    ap.add_argument("--teleport-after", type=float, default=0.0)
-    a = ap.parse_args()
-    rclpy.init()
-    node = rclpy.create_node("sim_smoke")
-    sim, world, robot = SimClient(node), World(a.world), Robot(a.robot)
-    start = world.point(a.start)
-    t = time.time()
-    sim.wait_ready()
-    sim.load_world(world)
-    print(f"[smoke] world loaded in {time.time() - t:.1f} s")
-    sim.spawn_robot(robot, world, start)
-    sim.play()
-    print(f"[smoke] {robot.name} spawned at {a.start} and playing")
-    if a.teleport_after > 0:
-        time.sleep(a.teleport_after)
-        sim.reset_robot(robot, world, start)
-        print("[smoke] teleported back to start")
-    node.destroy_node()
-    rclpy.shutdown()

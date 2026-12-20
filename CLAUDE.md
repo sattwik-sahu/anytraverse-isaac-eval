@@ -70,7 +70,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - Source of truth for design: `docs/PRD.md`. Update it when a decision changes; do not deviate silently.
 - Important design decisions are asked to the maintainer first, with the consequences of each option.
-- One entry point for evaluators: `pixi run eval`. Never add steps that an evaluator must run by hand.
+- Evaluators need two commands: `pixi run build` (once, and after pulling changes) and `pixi run eval`. `eval` never
+  builds anything (maintainer decision 2026-12-13). `pixi run sim` is optional: it keeps a robot + world open, and `eval`
+  joins it (maintainer decision 2026-12-20). Loading (`session.py`) stays separate from experiments (`experiment.py`). Never add other steps an evaluator must run by hand.
 - Big binaries (USD/USDZ, meshes, policies, images under `assets/`) go through Git LFS (see `.gitattributes`).
 - Rosbags (`data/bags/`) are never committed. Per-run metadata (`data/runs/*.json`) is.
 - Commit small, on `feat/*` branches, merge to `main`. Commit messages: `type(scope): summary`.

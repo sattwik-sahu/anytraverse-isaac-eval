@@ -13,21 +13,21 @@ the front top, shown with the OAK-D Pro W body from Isaac's assets, and an Ouste
 
 !!! note "Lidar self-hits"
     With the short masts, the lowest lidar beams hit the front of the robot's own deck (a few hundred points
-    0.4–0.6 m from the lidar on Scout, Husky and Spot; none on Go2). They are behind the camera, so the
+    0.4–0.6 m from the lidar on Scout and Husky). They are behind the camera, so the
     semantic layer, which keeps only points that project into the image, never marks them. Keep this in mind
     if you add a lidar-only costmap layer: filter the robot's own box first.
 
 | | | |
 |---|---|---|
-| ![Husky](../assets/robots/husky.jpg) **Clearpath Husky**: medium, skid-steer, 1.0 m/s | ![Warthog](../assets/robots/warthog.jpg) **Clearpath Warthog**: large, skid-steer, 2.0 m/s | ![Scout 2.0](../assets/robots/scout_v2.jpg) **AgileX Scout 2.0**: outdoor, skid-steer, 1.5 m/s |
-| ![Spot](../assets/robots/spot.jpg) **Boston Dynamics Spot**: legged, 1.2 m/s | ![Go2](../assets/robots/go2.jpg) **Unitree Go2**: legged, 1.0 m/s |
+| ![Husky](../assets/robots/husky.jpg) **Clearpath Husky**: medium, skid-steer, 0.8 m/s | ![Warthog](../assets/robots/warthog.jpg) **Clearpath Warthog**: large, skid-steer, 4.0 m/s | ![Scout 2.0](../assets/robots/scout_v2.jpg) **AgileX Scout 2.0**: outdoor, skid-steer, 1.2 m/s |
+| ![Go1](../assets/robots/go1.jpg) **Unitree Go1**: legged, 2.0 m/s | ![Go2](../assets/robots/go2.jpg) **Unitree Go2**: legged, 2.0 m/s |
 
 | Robot | Footprint (m) | Drive | Locomotion | Physics |
 |---|---|---|---|---|
 | Husky | 0.87 × 0.67 | differential (4 wheels) | — | 60 Hz |
 | Warthog | 1.52 × 1.39 | differential (4 wheels) | — | 60 Hz |
 | Scout 2.0 | 0.93 × 0.70 | differential (4 wheels) | — | 60 Hz |
-| Spot | 0.87 × 0.44 | legged | Isaac Sim's bundled flat-terrain policy | 500 Hz |
+| Go1 | 0.53 × 0.29 | legged | blind offroad policy ([details](../parameters/policies.md)) | 200 Hz |
 | Go2 | 0.57 × 0.32 | legged | blind offroad policy trained for these worlds ([details](../parameters/policies.md)) | 200 Hz |
 
 ## Worlds

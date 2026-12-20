@@ -3,7 +3,10 @@
 * robot_state_publisher in /<robot>: robot_description (Foxglove 3D) + base_link -> sensor frames on /tf(_static)
 * static map -> odom = the spawn pose (Isaac's odometry starts at zero at the spawn pose; map == world frame)
 * raw -> JPEG republishers for the onboard and follow cameras, raw -> PNG (lossless) for AnyTraverse's
-  /trav_map and /unc_map (what the bag records)
+  /trav_map and /unc_map
+* twist_mux: the operator's Foxglove Teleop (/<robot>/cmd_vel_teleop) wins over AnyTraverse + Nav2
+  (/<robot>/cmd_vel_auto); the winner goes to the robot on /<robot>/cmd_vel
+* bag_throttle: slow copies of those images under /bag/ (what the lite bag records)
 """
 
 from launch import LaunchDescription
@@ -24,6 +27,14 @@ def _nodes(context):
              arguments=["--x", x, "--y", y, "--z", z, "--yaw", yaw, "--frame-id", "map", "--child-frame-id", "odom"],
              parameters=[sim]),
     ]
+    nodes.append(Node(
+        package="twist_mux", executable="twist_mux", remappings=[("cmd_vel_out", f"/{robot}/cmd_vel")],
+        parameters=[{"use_stamped": False, **sim,
+                     # 1 s without a teleop message (button released) hands the robot back
+                     "topics.teleop.topic": f"/{robot}/cmd_vel_teleop", "topics.teleop.timeout": 1.0,
+                     "topics.teleop.priority": 100,
+                     "topics.auto.topic": f"/{robot}/cmd_vel_auto", "topics.auto.timeout": 0.5,
+                     "topics.auto.priority": 10}]))
     for cam in ("camera", "follow_cam"):
         topic = f"/{robot}/{cam}/image_raw"
         nodes.append(Node(
@@ -37,9 +48,12 @@ def _nodes(context):
             parameters=[{"in_transport": "raw", "out_transport": "compressed",
                          f"{topic}/compressed.format": "png", f"{topic}/compressed.png_level": 1}],
             remappings=[("in", topic), ("out/compressed", f"{topic}/compressed")]))
+    nodes.append(Node(package="anytraverse_sim_eval", executable="bag_throttle",
+                      parameters=[{"robot": robot, "rate_hz": float(LaunchConfiguration("bag_image_hz").perform(context))}]))
     return nodes
 
 
 def generate_launch_description():
     args = [DeclareLaunchArgument(n) for n in ("robot", "urdf", "x", "y", "z", "yaw")]
+    args.append(DeclareLaunchArgument("bag_image_hz", default_value="2.0"))
     return LaunchDescription([*args, OpaqueFunction(function=_nodes)])
