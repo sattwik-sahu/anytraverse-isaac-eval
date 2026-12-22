@@ -1,10 +1,12 @@
-"""A session: robot + world loaded, with AnyTraverse, Nav2 and Foxglove running. Experiments run inside one.
+"""A session: a robot in a world, simulated, with its ROS 2 topics and Isaac Sim's ROS 2 services. Extensions (the
+AnyTraverse stack, stack.py) and experiments run on top of one.
 
-Start order: zenohd (host) -> Isaac Sim app (host) -> docker compose (AnyTraverse, Nav2, Foxglove bridge) -> load world,
-spawn robot, play -> host helpers (sim_support.launch.py) -> wait for Nav2 + AnyTraverse.
+Start order: zenohd (host) -> Isaac Sim app (host) [-> stack containers, in parallel] -> load world, spawn robot,
+play -> robot helpers (robot_io.launch.py) -> wait for the robot's pose [-> wait for the stack].
 
-`pixi run sim` keeps a session open; `pixi run eval` joins it, or opens its own for one experiment. Only one session can
-be open: its owner holds a lock on data/logs/session.json, which the kernel releases even if the owner crashes.
+`pixi run spawn` keeps a bare session open, `pixi run sim` one with the stack. `pixi run eval` joins either (adding the
+stack to a bare one for the experiment), or opens its own for one experiment. Only one session can be open: its owner
+holds a lock on data/logs/session.json, which the kernel releases even if the owner crashes.
 """
 
 from __future__ import annotations
@@ -24,17 +26,13 @@ import rclpy
 import rclpy.signals
 
 from .config import Cell, Params
+from .processes import Processes, log
 from .ros_node import RosNode
 from .sim import SimClient
+from .stack import AnyTraverseStack, check_stack_ready, config_dir
 from .world import Robot, World, repo_root
 
-COMPOSE = ["docker", "compose", "-f", "docker/compose.sim.yaml"]
-SERVICES = ["anytraverse", "navigation", "foxglove"]
-ANYTRAVERSE_CONTAINER = "anytraverse-sim-perception"
-
-
-def log(msg: str) -> None:
-    print(f"\033[1;36m[eval]\033[0m {msg}", flush=True)
+__all__ = ["Processes", "Session", "log"]
 
 
 def port_open(port: int) -> bool:
@@ -66,53 +64,13 @@ def is_locked(name: str) -> bool:
     return f is None
 
 
-class Processes:
-    """Background processes of a run; stop() tears all of them down (reverse order), idempotent."""
-
-    def __init__(self, log_dir: Path) -> None:
-        self.log_dir = log_dir
-        self.procs: list[tuple[str, subprocess.Popen]] = []
-        self.compose_env: dict[str, str] | None = None
-
-    def start(self, name: str, cmd: list[str], env: dict | None = None) -> subprocess.Popen:
-        f = open(self.log_dir / f"{name}.log", "w")
-        p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=repo_root(), env=env,
-                             start_new_session=True)
-        self.procs.append((name, p))
-        return p
-
-    def compose_up(self, env: dict[str, str]) -> None:
-        self.compose_env = env
-        with open(self.log_dir / "compose.log", "a") as f:
-            subprocess.run(COMPOSE + ["up", "-d", "--no-build", *SERVICES], env=env, cwd=repo_root(),
-                           stdout=f, stderr=subprocess.STDOUT, check=True)
-        self.start("containers", COMPOSE + ["logs", "-f", "--no-color"], env=env)
-
-    def stop(self) -> None:
-        for name, p in reversed(self.procs):
-            if p.poll() is None:
-                try:
-                    os.killpg(p.pid, signal.SIGINT)
-                    p.wait(timeout=20)
-                except (subprocess.TimeoutExpired, ProcessLookupError):
-                    try:
-                        os.killpg(p.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-        self.procs.clear()
-        if self.compose_env is not None:
-            with open(self.log_dir / "compose.log", "a") as f:
-                subprocess.run(COMPOSE + ["down", "--timeout", "10"], env=self.compose_env, cwd=repo_root(),
-                               stdout=f, stderr=subprocess.STDOUT)
-            self.compose_env = None
-
-
 class Session:
-    """Robot + world + stack. `open()` one, or `join()` the one `pixi run sim` keeps open.
+    """Robot + world, optionally with the AnyTraverse stack. `open()` one, or `join()` the one kept open.
 
     Attributes:
         cell: Robot, world, start, goal and prompt of this session.
         owned: True if this process started it, so `close()` shuts it down. A joined session stays open.
+        stack: The AnyTraverse stack, None in a bare session. A stack this process added is taken down by `close()`.
         ros, sim: ROS helper node and simulator client, set by `open()` / `join()`.
     """
 
@@ -121,13 +79,15 @@ class Session:
         self.world, self.robot = World(cell.world), Robot(cell.robot)
         self.start = self.world.point(cell.start)
         self.procs: Processes | None = None
+        self.stack: AnyTraverseStack | None = None
         self.lock: IO[str] | None = None
         self.ros: RosNode | None = None
 
     # -------------------------------------------------- open / join / close
     @staticmethod
     def running() -> dict | None:
-        """{"owner": "sim" | "eval", "ready": bool, "cell": {...}} of the open session, None if there is none."""
+        """{"owner": "spawn" | "sim" | "eval", "ready": bool, "stack": bool, "cell": {...}} of the open session, None if
+        there is none."""
         if not is_locked("session.json"):
             return None
         try:
@@ -137,15 +97,22 @@ class Session:
             return json.loads((logs_dir() / "session.json").read_text())
 
     @classmethod
-    def open(cls, params: Params, cell: Cell, isaac_path: str, log_dir: Path, owner: str) -> "Session":
-        """Start everything and wait until the robot can be sent to a goal. Cleans up after itself on failure."""
+    def open(cls, params: Params, cell: Cell, isaac_path: str, log_dir: Path, owner: str,
+             stack: bool = True) -> "Session":
+        """Start everything and wait until it is ready. Cleans up after itself on failure.
+
+        Args:
+            stack: Also start the AnyTraverse stack (False: a bare robot in a world).
+        """
         self = cls(cell, owned=True)
         self.lock = lock_file("session.json")
         if self.lock is None:
             raise RuntimeError("another simulation is already running")
         try:
-            self._write_state(owner, ready=False)
             log_dir.mkdir(parents=True, exist_ok=True)
+            if stack:
+                self.stack = AnyTraverseStack(cell, params, log_dir)
+            self._write_state(owner, ready=False)
             self.procs = Processes(log_dir)
             self._bring_up(params, isaac_path)
             self._write_state(owner, ready=True)
@@ -155,9 +122,12 @@ class Session:
         return self
 
     @classmethod
-    def join(cls) -> "Session":
-        """Use the session of `pixi run sim`: robot back at the start, AnyTraverse restarted so that it starts without
-        memory of earlier runs (its history would hide operator calls)."""
+    def join(cls, params: Params, log_dir: Path) -> "Session":
+        """Use the session kept open by `pixi run sim` or `pixi run spawn`, with the robot back at the start.
+
+        With the stack running, AnyTraverse is restarted, so that it starts without memory of earlier runs (its history
+        would hide operator calls). A bare session gets the stack for as long as this session object is open.
+        """
         state = cls.running()
         if state is None:
             raise RuntimeError("no simulation is running")
@@ -172,10 +142,13 @@ class Session:
         try:
             self._connect("eval_orchestrator")
             self.sim.reset_robot(self.robot, self.world, self.start)
-            log("restarting AnyTraverse, so it forgets earlier runs ...")
-            subprocess.run(["docker", "restart", ANYTRAVERSE_CONTAINER], check=True, stdout=subprocess.DEVNULL)
-            self.ros.trav_maps = 0
-            self._wait_ready()
+            if state.get("stack", True):
+                AnyTraverseStack.restart_anytraverse(self.ros)
+            else:
+                log("adding AnyTraverse and Nav2 to the running simulation (taken down again at the end) ...")
+                self.stack = AnyTraverseStack(self.cell, params, log_dir)
+                self.stack.start()
+            AnyTraverseStack.wait_ready(self.ros)
         except BaseException:
             self.close()
             raise
@@ -184,7 +157,7 @@ class Session:
     def close(self) -> None:
         """Shut down what this process started. Safe to call twice; a second Ctrl+C doesn't interrupt it."""
         old = signal.signal(signal.SIGINT, signal.SIG_IGN)
-        for step in (self.disconnect, self.procs.stop if self.procs else None):
+        for step in (self.disconnect, self.stack.stop if self.stack else None, self.procs.stop if self.procs else None):
             if step is None:
                 continue
             try:                                # each step runs even if an earlier one fails
@@ -203,7 +176,7 @@ class Session:
         rclpy.try_shutdown()
 
     def alive(self) -> bool:
-        """False once Isaac Sim or (joined session) `pixi run sim` is gone."""
+        """False once Isaac Sim or (joined session) the process keeping it open is gone."""
         if not self.owned:
             return is_locked("session.json")
         return all(p.poll() is None for name, p in self.procs.procs if name == "isaac")
@@ -212,7 +185,8 @@ class Session:
     def _write_state(self, owner: str, ready: bool) -> None:
         self.lock.seek(0)
         self.lock.truncate()
-        self.lock.write(json.dumps({"owner": owner, "ready": ready, "cell": vars(self.cell)}))
+        self.lock.write(json.dumps({"owner": owner, "ready": ready, "stack": self.stack is not None,
+                                    "cell": vars(self.cell)}))
         self.lock.flush()
 
     def _connect(self, node_name: str) -> None:
@@ -220,13 +194,6 @@ class Session:
         rclpy.init(signal_handler_options=rclpy.signals.SignalHandlerOptions.NO)
         self.sim = SimClient(rclpy.create_node(f"{node_name}_client"))
         self.ros = RosNode(node_name, self.robot.name, self.alive)
-
-    def _wait_ready(self) -> None:
-        ros = self.ros
-        log("waiting for TF map -> base_link, Nav2 and AnyTraverse (first run downloads the model weights) ...")
-        ros.wait("TF map -> base_link", lambda: ros.pose() is not None, 300)
-        ros.wait("Nav2 navigate_to_pose", lambda: ros.nav.wait_for_server(timeout_sec=1.0), 300)
-        ros.wait("AnyTraverse /trav_map", lambda: ros.trav_maps > 0, 1800)
 
     def _bring_up(self, params: Params, isaac_path: str) -> None:
         r, w, p = self.robot, self.world, params
@@ -239,9 +206,8 @@ class Session:
                                    "--physics-hz", str(p.sim["physics_hz"]), "--render-hz", str(p.sim["render_hz"]),
                                    "--follow-res", str(p.sim["follow_cam_res"])],
                          env=dict(os.environ, isaac_sim_package_path=isaac_path))
-        log("starting AnyTraverse, Nav2 and the Foxglove bridge (docker compose)")
-        self.procs.compose_up(dict(os.environ, CONFIG_DIR=str(config_dir(r.name)), INIT_PROMPT=self.cell.init_prompt,
-                                   ROBOTS_DIR=str(repo_root() / "assets" / "robots")))
+        if self.stack is not None:              # the containers load while Isaac starts
+            self.stack.start()
         self._connect("sim_session")
         self.sim.wait_ready()
         log(f"loading world {w.name} ...")
@@ -249,15 +215,13 @@ class Session:
         self.sim.spawn_robot(r, w, self.start)
         self.sim.play()
         s, z = self.start, w.spawn_height(self.start, r)
-        self.procs.start("sim_support", [
-            "ros2", "launch", "anytraverse_sim_eval", "sim_support.launch.py", f"robot:={r.name}", f"urdf:={r.urdf}",
-            f"x:={s.x}", f"y:={s.y}", f"z:={z}", f"yaw:={s.yaw}", f"bag_image_hz:={float(p.bag.get('image_hz', 2))}"])
-        self._wait_ready()
-
-
-def config_dir(robot: str) -> Path:
-    """Nav2 + AnyTraverse configs and Foxglove layout of a robot."""
-    return repo_root() / "external" / "anytraverse-ros-containerized" / "config" / "sim" / robot
+        self.procs.start("robot_io", [
+            "ros2", "launch", "anytraverse_sim_eval", "robot_io.launch.py", f"robot:={r.name}", f"urdf:={r.urdf}",
+            f"x:={s.x}", f"y:={s.y}", f"z:={z}", f"yaw:={s.yaw}"])
+        log("waiting for the robot (TF map -> base_link) ...")
+        self.ros.wait("TF map -> base_link", lambda: self.ros.pose() is not None, 300)
+        if self.stack is not None:
+            AnyTraverseStack.wait_ready(self.ros)
 
 
 def foxglove_help(robot: str) -> str:
@@ -283,17 +247,20 @@ def docker_images_missing() -> list[str]:
     return missing
 
 
-def check_ready(cell: Cell) -> list[str]:
-    """Things that would make the run fail early, as human-readable problems."""
+def check_ready(cell: Cell, stack: bool = True) -> list[str]:
+    """Things that would make the run fail early, as human-readable problems.
+
+    Args:
+        stack: Also check what the AnyTraverse stack needs.
+    """
     problems = []
     w, r = World(cell.world), Robot(cell.robot)
     if not w.is_fetched():
         problems.append(f"world {w.name} not downloaded: run `git lfs pull --include 'assets/worlds/{w.name}/**'`")
     if not r.usd.exists():
         problems.append(f"robot {r.name} has no USD yet ({r.usd})")
-    cfg = config_dir(r.name)
-    if not (cfg / "nav2_params.yaml").exists():
-        problems.append(f"no Nav2/AnyTraverse config for {r.name} ({cfg}); run `pixi run gen-configs`")
-    if shutil.which("docker") is None:
-        problems.append("docker is not installed")
+    if stack:
+        problems += check_stack_ready(r)
+        if shutil.which("docker") is None:
+            problems.append("docker is not installed")
     return problems

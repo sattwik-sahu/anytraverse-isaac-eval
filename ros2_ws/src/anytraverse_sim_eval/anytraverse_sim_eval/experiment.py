@@ -60,7 +60,7 @@ class Experiment:
             lock = lock_file("experiment.lock")
             if lock is None:
                 raise RuntimeError("another experiment is already running")
-            self.session = (Session.join() if isaac_path is None else
+            self.session = (Session.join(self.p, self.log_dir) if isaac_path is None else
                             Session.open(self.p, self.cell, isaac_path, self.log_dir, owner="eval"))
             print(foxglove_help(self.cell.robot))
             input("Press Enter to start recording and run the experiment ... ")

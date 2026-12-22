@@ -4,6 +4,7 @@
 #   pixi run build         # once, and after pulling changes
 #   pixi run eval          # run experiments
 #   pixi run sim           # optional: keep a robot + world open between experiments
+#   pixi run spawn         # optional: a robot in a world, nothing else (your own ROS 2 nodes)
 [workspace]
 name = "anytraverse-isaac-eval"
 channels = ["https://prefix.dev/robostack-jazzy", "https://prefix.dev/conda-forge"]
@@ -52,6 +53,7 @@ isaac_sim_package_path = "$HOME/isaacsim"
 scripts = ["tools/env/activate.sh"]
 
 [tasks]
+spawn = { cmd = "tools/run.sh spawn", description = "Load a robot and a world and keep them open: robot topics + Isaac Sim ROS 2 services only (no AnyTraverse)" }
 sim = { cmd = "tools/run.sh sim", description = "Load a robot and a world and keep them open (needs `pixi run build` once)" }
 eval = { cmd = "tools/run.sh eval", description = "Run experiments: bag + run record. Uses the open sim, or starts its own" }
 gen-configs = "python tools/gen_sim_configs.py"
