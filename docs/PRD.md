@@ -244,3 +244,4 @@ says "whole run"), and local vs. global `pointcloud_topic` differ (`/warthog/ous
 | Dog policies | `go1_fast` and `go2_fast`: trained on from `go1_bare` for commands up to 2 m/s, exported with LEAPP, Git LFS. The training code stays outside this repo. Older policies remain as 1 m/s alternatives |
 | Top speeds | Dogs 2.0 m/s; wheeled robots 80 % of the manufacturer's top speed (Husky 0.8, Scout 2.0 1.2, Warthog 4.0 m/s) |
 | Policies (2026-12-21) | Only `go1_fast` and `go2_fast` remain; the older policies, the bundled-policy path and `training/go2_rough/` are removed |
+| Free canvas (2026-12-22) | `pixi run spawn`: robot + world + robot topics + Isaac's ROS 2 services only, no containers. The AnyTraverse stack (`stack.py`: compose + twist_mux + map PNGs + bag throttle) is an extension on a session: on with `pixi run sim`; `eval` adds it to an open `spawn` and takes it down at the end. `sim` and `eval` behave as before |

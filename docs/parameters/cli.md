@@ -5,8 +5,9 @@
 | `pixi run build` | Build everything, once and after pulling changes |
 | `pixi run eval` | Run an experiment |
 | `pixi run sim` | Optional: keep a robot and a world open between experiments |
+| `pixi run spawn` | Optional: a robot in a world, nothing else ([free canvas](../tutorials/free-canvas.md)) |
 
-Flags go after `--`. `sim` and `eval` never build anything; if something is missing they tell you to run `pixi run build`.
+Flags go after `--`. `sim`, `spawn` and `eval` never build anything; if something is missing they tell you to run `pixi run build`.
 
 ## `pixi run eval`
 
@@ -21,7 +22,8 @@ pixi run eval [-- --robot NAME --world NAME --bag lite|full --user NAME --experi
 | `--user NAME` | saved name | Evaluator name, asked the first time and saved in `.env`. Written into the bag name, the bag's metadata and the run record. |
 | `--experiment NAME` | choose in the list (`populate_history` with `--robot`) | Which experiment ([add your own](../tutorials/add-experiment.md)). |
 
-If `pixi run sim` is open, `eval` uses it. Otherwise it loads the robot and world itself and closes them at the end.
+If `pixi run sim` or `pixi run spawn` is open, `eval` uses it (adding AnyTraverse, Nav2 and Foxglove to a `spawn` for as
+long as it runs). Otherwise it loads the robot and world itself and closes them at the end.
 
 ## `pixi run sim`
 
@@ -35,6 +37,15 @@ Loads a robot and a world (grid if you don't name them) with AnyTraverse, Nav2 a
 !!! info "Every `eval` on an open sim starts fresh"
     The robot goes back to the start, the costmaps are cleared and AnyTraverse restarts, so it has no memory of earlier
     runs. Only one simulation can be open at a time.
+
+## `pixi run spawn`
+
+```bash
+pixi run spawn [-- --robot NAME --world NAME]
+```
+
+Loads a robot and a world and keeps them open: the robot's topics and Isaac Sim's ROS 2 services only, for your own
+ROS 2 nodes. Needs no docker images. See [Use the sim without AnyTraverse](../tutorials/free-canvas.md).
 
 ## Other tasks
 

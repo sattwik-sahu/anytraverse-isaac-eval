@@ -14,6 +14,7 @@ pixi run eval      # run experiments: pick robot and world, answer calls in Foxg
 ```
 
 Keep one robot + world open for several runs: `pixi run sim` in one terminal, `pixi run eval` in another.
+Just a robot in a world for your own ROS 2 nodes, without AnyTraverse: `pixi run spawn`.
 
 | Go1: the ditch is marked, Nav2 plans around it | Warthog: between a boulder and trees |
 |---|---|

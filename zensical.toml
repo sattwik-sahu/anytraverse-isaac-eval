@@ -22,6 +22,7 @@ nav = [
       { "Send your results" = "tutorials/send-results.md" },
       { "Add a robot or a world" = "tutorials/add-robot-or-world.md" },
       { "Add an experiment" = "tutorials/add-experiment.md" },
+      { "Use the sim without AnyTraverse" = "tutorials/free-canvas.md" },
   ] },
   { "Parameters" = [
       { "Overview" = "parameters/index.md" },
