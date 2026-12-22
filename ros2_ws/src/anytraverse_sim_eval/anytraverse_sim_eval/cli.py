@@ -1,7 +1,9 @@
-"""The two commands (after a one-time `pixi run build`; neither builds anything):
+"""The commands (after a one-time `pixi run build`; none builds anything):
 
-pixi run sim    load a robot and a world and keep them open, with AnyTraverse, Nav2 and Foxglove
-pixi run eval   run an experiment: in the open sim if there is one, else in its own (which closes afterwards)
+pixi run spawn  load a robot and a world and keep them open: the robot's topics and Isaac Sim's ROS 2 services only
+pixi run sim    the same, with AnyTraverse, Nav2 and Foxglove
+pixi run eval   run an experiment: in the open simulation if there is one (adding AnyTraverse and Nav2 to a bare
+                `spawn` while it runs), else in its own (which closes afterwards)
 
 `eval` opens the experiment manager (tui.py): your name (first time only, kept in the gitignored .env; it goes into the
 bag name, its metadata and the run record), the experiment, the robot and the world. Flags skip these questions.
@@ -50,39 +52,69 @@ def check_args(params: Params, robot: str | None, world: str | None) -> None:
         raise SystemExit("give both --robot and --world, or neither (then you choose in the grid)")
 
 
-def is_ready(cell: Cell) -> bool:
+def is_ready(cell: Cell, stack: bool = True) -> bool:
     """Prints what is missing for this cell, if anything."""
-    problems = check_ready(cell)
+    problems = check_ready(cell, stack)
     for p in problems:
         log(f"\033[31mcannot run:\033[0m {p}")
     return not problems
 
 
 def sim_main() -> None:
-    """`pixi run sim`."""
-    ap = argparse.ArgumentParser(prog="pixi run sim", description="Load a robot and a world and keep them open.")
+    """`pixi run sim`: robot + world + AnyTraverse stack, kept open."""
+    keep_open("sim", "Load a robot and a world with AnyTraverse, Nav2 and Foxglove, and keep them open.", stack=True)
+
+
+def spawn_main() -> None:
+    """`pixi run spawn`: robot + world only, kept open."""
+    keep_open("spawn", "Load a robot and a world and keep them open: the robot's ROS 2 topics and Isaac Sim's ROS 2 "
+              "services, nothing else.", stack=False)
+
+
+def canvas_help(session: Session) -> str:
+    """The robot's topics and the simulator's services, as they are right now."""
+    node = session.ros.node
+    time.sleep(2.0)                             # let discovery settle
+    r = session.robot.name
+    topics = sorted(f"{n}  [{', '.join(t)}]" for n, t in node.get_topic_names_and_types()
+                    if n.startswith(f"/{r}/") or n in ("/odom", "/tf", "/tf_static", "/clock"))
+    services = sorted(f"{n}  [{', '.join(t)}]" for n, t in node.get_service_names_and_types()
+                      if not n.rsplit("/", 1)[-1].endswith(("_parameters", "_parameter_types", "_parameters_atomically",
+                                                             "type_description")))
+    lines = ["", "\033[1m Topics\033[0m", *[f"   {t}" for t in topics], "", "\033[1m Services\033[0m",
+             *[f"   {s}" for s in services], "",
+             f" Drive it: publish geometry_msgs/Twist on /{r}/cmd_vel. Your ROS 2 nodes need Jazzy with",
+             " RMW_IMPLEMENTATION=rmw_zenoh_cpp (already set in `pixi shell`); the Zenoh router is localhost:7447.", ""]
+    return "\n".join(lines)
+
+
+def keep_open(owner: str, description: str, stack: bool) -> None:
+    """`pixi run sim` / `pixi run spawn`: open a session and keep it open until Ctrl+C."""
+    ap = argparse.ArgumentParser(prog=f"pixi run {owner}", description=description)
     ap.add_argument("--robot")
     ap.add_argument("--world")
     a = ap.parse_args()
     params, isaac = Params.load(), isaac_path()
     check_args(params, a.robot, a.world)
-    check_images()
+    if stack:
+        check_images()
     if Session.running() is not None:
         raise SystemExit("a simulation is already running: stop it first (Ctrl+C in its terminal)")
     choice = Choice("", "", a.robot, a.world) if a.robot else Manager(params.robots, list(params.worlds)).run()
     if choice is None:
         return
     cell = params.cell(choice.robot, choice.world)
-    if not is_ready(cell):
+    if not is_ready(cell, stack):
         raise SystemExit(1)
-    log_dir = logs_dir() / f"sim__{cell.world}__{cell.robot}__{dt.datetime.now():%Y%m%d-%H%M%S}"
+    log_dir = logs_dir() / f"{owner}__{cell.world}__{cell.robot}__{dt.datetime.now():%Y%m%d-%H%M%S}"
     log(f"logs: {log_dir}")
     session = None
     try:
-        session = Session.open(params, cell, isaac, log_dir, owner="sim")
+        session = Session.open(params, cell, isaac, log_dir, owner=owner, stack=stack)
+        print(foxglove_help(cell.robot) if stack else canvas_help(session))
         session.disconnect()
-        print(foxglove_help(cell.robot))
-        log(f"\033[1;32mready\033[0m: {cell.robot} in {cell.world}. Run `pixi run eval` in another terminal. Ctrl+C here stops it.")
+        use = "your own ROS 2 nodes, or `pixi run eval`," if not stack else "`pixi run eval`"
+        log(f"\033[1;32mready\033[0m: {cell.robot} in {cell.world}. Use {use} in another terminal. Ctrl+C here stops it.")
         while session.alive():
             time.sleep(1.0)
         log(f"\033[31mIsaac Sim stopped\033[0m (see {log_dir})")
@@ -109,13 +141,17 @@ def eval_main() -> None:
     check_args(params, a.robot, a.world)
     running, cell = Session.running(), (a.robot, a.world) if a.robot else None
     if running is not None:
-        if running["owner"] != "sim":
+        if running["owner"] == "eval":
             raise SystemExit("another `pixi run eval` is running: wait for it or stop it first")
         open_cell = Cell(**running["cell"])
         if cell not in (None, (open_cell.robot, open_cell.world)):
             raise SystemExit(f"the running simulation has {open_cell.robot} in {open_cell.world}. Stop it (Ctrl+C in its "
                              "terminal) to use another robot or world.")
         cell = (open_cell.robot, open_cell.world)
+        if not running.get("stack", True):
+            check_images()
+            if not is_ready(open_cell):
+                raise SystemExit(1)
     else:
         isaac = isaac_path()
         check_images()

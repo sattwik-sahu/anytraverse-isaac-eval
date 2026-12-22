@@ -4,11 +4,12 @@
 flowchart LR
   subgraph host["Host (pixi)"]
     ORCH["pixi run eval<br/>experiment: laps, bag, record"]
-    SES["pixi run sim<br/>session: loads and stops everything"]
+    SES["pixi run spawn / sim<br/>session: robot + world"]
+    STK["stack.py<br/>AnyTraverse extension"]
     ISAAC["Isaac Sim 6.2<br/>isaac/eval_app.py (headless)"]
     ZEN["rmw_zenohd :7447"]
     BAG["ros2 bag record"]
-    HELP["robot_state_publisher<br/>map→odom, image compression"]
+    HELP["robot_io.launch.py<br/>robot_state_publisher, map→odom, JPEGs"]
     MUX["twist_mux<br/>teleop > autonomy"]
   end
   subgraph docker["Docker (compose.sim.yaml)"]
@@ -16,7 +17,8 @@ flowchart LR
     NAV["Nav2<br/>MPPI + Smac + semantic layer"]
     FOX["Foxglove bridge :8765"]
   end
-  SES -. "starts" .-> ISAAC & docker
+  SES -. "starts" .-> ISAAC & HELP
+  STK -. "starts" .-> docker & MUX
   UI["Foxglove app<br/>HOC panel"]
   ISAAC -- "camera, lidar, odom, tf, clock" --> ZEN
   ZEN <--> AT & NAV & FOX & ORCH & BAG & HELP
@@ -31,7 +33,8 @@ flowchart LR
 
 | Part | Runs | Role |
 |---|---|---|
-| Session (`anytraverse_sim_eval/session.py`) | host | loads robot + world, starts and stops all the parts below; kept open by `pixi run sim`, or opened by `pixi run eval` for one run |
+| Session (`anytraverse_sim_eval/session.py`) | host | Zenoh, Isaac Sim, world, robot and `robot_io.launch.py`: the robot's topics and Isaac's services. Kept open by `pixi run spawn` (bare) or `pixi run sim`, or opened by `pixi run eval` for one run |
+| AnyTraverse stack (`stack.py`) | host | the extension on a session: docker compose (AnyTraverse, Nav2, Foxglove) and `anytraverse_support.launch.py` (twist_mux, map PNGs, bag throttle). On with `sim`; `eval` adds it to a `spawn` and takes it down after |
 | Experiment (`experiment.py`, `populate_history.py`) | host | Nav2 goals, lap logic, teleports, costmap clears, bag, run record ([add your own](../tutorials/add-experiment.md)) |
 | Isaac Sim app (`isaac/`) | host | world, robot, cameras, lidar, locomotion policies, `/eval/reset_robot` |
 | Zenoh router | host | ROS 2 middleware (`rmw_zenoh_cpp`) for everything, host and containers |

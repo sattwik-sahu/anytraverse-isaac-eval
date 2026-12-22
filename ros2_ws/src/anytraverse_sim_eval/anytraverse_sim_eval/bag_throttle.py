@@ -1,6 +1,6 @@
 """Slow copies of the image topics, for small bags: <topic>/compressed at 20 Hz -> /bag/<name>/compressed at a few Hz.
 
-Started by sim_support.launch.py. Messages are forwarded unchanged (original header stamp), so they still line up with
+Started by anytraverse_support.launch.py. Messages are forwarded unchanged (original header stamp), so they still line up with
 TF, odometry and /state. Foxglove keeps showing the full-rate topics.
 """
 
